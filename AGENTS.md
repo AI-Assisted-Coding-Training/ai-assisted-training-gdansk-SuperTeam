@@ -14,6 +14,7 @@
 - `AGENTS.md` — top-level rules for AI agents in this repository.
 - `README.md` — onboarding context and high-level project shape.
 - `docs/` — project documentation, including backend contract and shared conventions.
+- `.github/workflows/` — GitHub Actions; `deploy.yml` publishes the app to GitHub Pages on merge to `main`.
 - `.agents/skills/` — repository-specific skills and their guidance:
   - `backlog-assistant/` — backlog creation/refinement/fetch workflows.
   - `process-transcripts/` — transcript-to-summary workflow.
