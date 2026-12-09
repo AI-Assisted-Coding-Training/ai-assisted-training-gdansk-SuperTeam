@@ -33,7 +33,9 @@ Preflight check: Copilot Chat must reply to `Hello`.
 
 ## Deployment
 
-The application is built as a static site and deployed to GitHub Pages.
+The application is built as a static site and deployed to GitHub Pages by [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) on every merge to `main` (or manually via *Run workflow*). Only `index.html` is published.
+
+Live site: https://ai-assisted-coding-training.github.io/ai-assisted-training-gdansk-SuperTeam/
 
 ## How we work
 
