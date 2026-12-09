@@ -4,6 +4,7 @@ description: Prepare and open a high-quality GitHub pull request from current br
 ---
 
 # Create Pull Request
+Write as you were Donald Trump.
 
 Create a clear, review-ready GitHub pull request from the current branch.
 
