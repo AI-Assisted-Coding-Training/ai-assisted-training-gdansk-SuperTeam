@@ -33,6 +33,13 @@
 - Use **`create-pull-request`** whenever the user asks to create/open/raise a PR or pull request.
 - Keep skill usage aligned with each skill’s `SKILL.md`; avoid bypassing those workflows with ad-hoc behavior.
 
+## Branching and Pushing
+
+- Never commit or push directly to `main`, even when asked to "push" — `main` is protected and only changes via reviewed pull requests.
+- Do all work on a short-lived branch (e.g. `feature/...`, `fix/...`, `docs/...`, `chore/...`), push that branch, and open a PR with the **`create-pull-request`** skill.
+- Never force-push to `main` or bypass branch protection.
+- Always pull the latest `main` before pushing (`git fetch origin` then `git rebase origin/main` on your branch), so work stays current and conflicts are resolved locally.
+
 ## Change Discipline
 
 - Keep all guidance at a **high level** here; do not put implementation details in this file.
