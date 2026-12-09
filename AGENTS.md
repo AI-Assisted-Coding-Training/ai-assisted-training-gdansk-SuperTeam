@@ -18,6 +18,7 @@
   - `backlog-assistant/` — backlog creation/refinement/fetch workflows.
   - `process-transcripts/` — transcript-to-summary workflow.
   - `grilling/` — structured decision stress-testing workflow.
+  - `create-pull-request/` — preparing and opening review-ready pull requests.
 - `.backlog/` — local backlog configuration and ticket working files used by backlog workflows.
 - `transcripts/` — transcript processing flow:
   - `in/` input files
@@ -29,6 +30,7 @@
 - Use **`backlog-assistant`** for backlog/ticket work (creating, refining, decomposing, or fetching Epics/Stories).
 - Use **`process-transcripts`** whenever transcript/meeting-note processing is requested.
 - Use **`grilling`** when the user asks to challenge, pressure-test, or rigorously question a plan or decision.
+- Use **`create-pull-request`** whenever the user asks to create/open/raise a PR or pull request.
 - Keep skill usage aligned with each skill’s `SKILL.md`; avoid bypassing those workflows with ad-hoc behavior.
 
 ## Change Discipline
