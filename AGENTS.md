@@ -2,3 +2,36 @@
 
 - Build the entire application as a single HTML file containing all HTML, CSS, and JavaScript.
 - Do not use frameworks (such as React), build systems, bundlers, or preprocessors — use plain HTML, CSS, and vanilla JavaScript only.
+
+## Project Overview (High Level)
+
+- This repository contains the **frontend** for Planning Poker and is deployed as a static site.
+- The backend is maintained separately; frontend-backend communication contract lives in `docs/api-contract.md`.
+- Backlog and delivery scope are driven by Epic/Story definitions rather than ad-hoc feature additions.
+
+## Where Things Are
+
+- `AGENTS.md` — top-level rules for AI agents in this repository.
+- `README.md` — onboarding context and high-level project shape.
+- `docs/` — project documentation, including backend contract and shared conventions.
+- `.agents/skills/` — repository-specific skills and their guidance:
+  - `backlog-assistant/` — backlog creation/refinement/fetch workflows.
+  - `process-transcripts/` — transcript-to-summary workflow.
+  - `grilling/` — structured decision stress-testing workflow.
+- `.backlog/` — local backlog configuration and ticket working files used by backlog workflows.
+- `transcripts/` — transcript processing flow:
+  - `in/` input files
+  - `out/` generated summaries
+  - `archive/` processed originals
+
+## Skill Usage Rules (High Level)
+
+- Use **`backlog-assistant`** for backlog/ticket work (creating, refining, decomposing, or fetching Epics/Stories).
+- Use **`process-transcripts`** whenever transcript/meeting-note processing is requested.
+- Use **`grilling`** when the user asks to challenge, pressure-test, or rigorously question a plan or decision.
+- Keep skill usage aligned with each skill’s `SKILL.md`; avoid bypassing those workflows with ad-hoc behavior.
+
+## Change Discipline
+
+- Keep all guidance at a **high level** here; do not put implementation details in this file.
+- When repository structure, workflow, or skill behavior changes in an important way, **update this file in the same change** so future agents get accurate orientation.
