@@ -112,6 +112,8 @@ When Epic Breakdown creates Stories in GitHub for the first time, include **only
 - Edge cases to verify
 ```
 
+A Refined Story may also carry an optional `## Test Cases` section directly after `## Testing Notes`, added by the `ticket-test-cases` skill. Preserve it unchanged when refining or syncing the Story.
+
 ### Acceptance Criteria Rules
 
 - Format: `- AC01: <description>`, `- AC02: <description>`, sequential two-digit IDs, no gaps, max 15 items.
