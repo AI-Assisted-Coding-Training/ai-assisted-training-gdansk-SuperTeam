@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planning Poker – estimate together, reveal together</title>
+  <meta name="description" content="Planning Poker for agile teams: share a link, vote in secret, reveal together. No sign-up.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%84%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #eef1ec; --surface: #fbfaf6; --text: #23302a; --muted: #5f6d65;
+      --accent: #3f7a63; --accent-ink: #ffffff; --line: #d9ded6;
+      --felt: #4f806a; --felt-hi: #6c9c85; --rim: #c8b796;
+      --shadow: 30, 45, 38;
+      --ease: .26s cubic-bezier(.22, 1, .36, 1);
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #13162a; --surface: #1f2340; --text: #ebe9f7; --muted: #a8a7c8;
+        --accent: #a597f5; --accent-ink: #15172b; --line: #33385e;
+        --felt: #262b52; --felt-hi: #353b6e; --rim: #3d4378;
+        --shadow: 0, 0, 0;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      background: var(--bg);
+      color: var(--text);
+    }
+    a { color: inherit; }
+    .wrap { width: min(1100px, 100% - 2.5rem); margin-inline: auto; }
+    .skip {
+      position: absolute; left: -999px; top: .5rem;
+      background: var(--accent); color: var(--accent-ink); padding: .5rem 1rem; border-radius: .5rem;
+    }
+    .skip:focus { left: .5rem; z-index: 10; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: .4rem; }
+
+    /* Header */
+    header { padding-block: 1.25rem; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.15rem; text-decoration: none; }
+    .brand svg { width: 44px; height: 44px; }
+    nav ul { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
+    nav a { text-decoration: none; color: var(--muted); font-weight: 600; }
+    nav a:hover { color: var(--text); }
+
+    /* Hero */
+    .hero {
+      display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 2rem;
+      padding-block: 3rem 4rem;
+    }
+    .pill {
+      display: inline-block; padding: .3rem .8rem; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line);
+      color: var(--muted); font-size: .85rem; font-weight: 600;
+    }
+    h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); line-height: 1.08; margin: 1rem 0; letter-spacing: -.02em; }
+    h1 .shine {
+      background: linear-gradient(90deg, #ff7eb6, #b28dff, #5ec8e5, #f6c445);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { font-size: 1.15rem; color: var(--muted); max-width: 34rem; margin: 0 0 1.75rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .btn {
+      display: inline-block; padding: .85rem 1.4rem; border-radius: .8rem;
+      font-weight: 700; text-decoration: none; border: 2px solid var(--accent);
+      transition: transform var(--ease), box-shadow var(--ease);
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-ghost { color: var(--accent); }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(var(--shadow), .18); }
+
+    .stage {
+      position: relative; display: grid; place-items: center;
+      width: min(440px, 100%); aspect-ratio: 1; margin-inline: auto;
+    }
+    .stage::before {
+      content: ""; position: absolute; width: 88%; aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, var(--felt-hi), var(--felt) 70%);
+      box-shadow: 0 0 0 14px var(--rim), 0 30px 60px rgba(var(--shadow), .25);
+    }
+    .mascot { position: relative; width: 90%; animation: float 6s ease-in-out infinite; }
+    @keyframes float { 50% { transform: translateY(-10px) rotate(-1.5deg); } }
+
+    /* Sections */
+    section { padding-block: 3.5rem; }
+    h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin: 0 0 .5rem; letter-spacing: -.01em; }
+    .sub { color: var(--muted); margin: 0 0 2rem; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; list-style: none; padding: 0; margin: 0; }
+    .card {
+      position: relative; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 1.1rem; padding: 2.4rem 1.5rem 1.5rem;
+      box-shadow: 0 6px 18px rgba(var(--shadow), .08);
+      transition: transform var(--ease), box-shadow var(--ease);
+    }
+    .card:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 16px 30px rgba(var(--shadow), .16); }
+    .card .corner {
+      position: absolute; top: .8rem; left: 1rem;
+      font-weight: 800; font-size: 1.1rem; color: var(--accent);
+    }
+    .card h3 { margin: 0 0 .4rem; font-size: 1.2rem; }
+    .card p { margin: 0; color: var(--muted); }
+
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.25rem; }
+    .feature { display: flex; gap: .9rem; align-items: flex-start; }
+    .feature .icon {
+      flex: none; width: 2.6rem; height: 2.6rem; display: grid; place-items: center;
+      border-radius: .8rem; background: var(--surface); border: 1px solid var(--line); font-size: 1.3rem;
+    }
+    .feature h3 { margin: 0; font-size: 1.05rem; }
+    .feature p { margin: .2rem 0 0; color: var(--muted); }
+
+    .cta {
+      text-align: center; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 1.5rem; padding: 3rem 1.5rem; margin-bottom: 3rem;
+    }
+    .cta p { color: var(--muted); margin: 0 0 1.5rem; }
+
+    footer { border-top: 1px solid var(--line); padding-block: 1.5rem; color: var(--muted); font-size: .9rem; }
+    footer .bar { flex-wrap: wrap; }
+
+    @media (max-width: 800px) {
+      .hero { grid-template-columns: 1fr; text-align: center; padding-top: 1.5rem; }
+      .hero .lead { margin-inline: auto; }
+      .actions { justify-content: center; }
+      .stage { order: -1; }
+      .stage { width: min(300px, 80%); }
+      .steps { grid-template-columns: 1fr; }
+      nav { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Unicorn mascot, defined once and reused for the header logo and the hero -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="mane" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ff7eb6"/>
+        <stop offset=".35" stop-color="#b28dff"/>
+        <stop offset=".7" stop-color="#5ec8e5"/>
+        <stop offset="1" stop-color="#7ee0a6"/>
+      </linearGradient>
+      <linearGradient id="horn" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#f6c445"/>
+        <stop offset="1" stop-color="#fff2b3"/>
+      </linearGradient>
+      <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="1" stop-color="#e9e6f7"/>
+      </linearGradient>
+      <symbol id="unicorn" viewBox="0 0 200 200">
+        <!-- Card held behind the muzzle -->
+        <g transform="rotate(14 160 150)">
+          <rect x="132" y="112" width="52" height="72" rx="8" fill="#fbfaf6" stroke="#23302a" stroke-width="3"/>
+          <rect x="139" y="119" width="38" height="58" rx="5" fill="none" stroke="#b28dff" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="158" y="160" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="30" fill="#3f7a63">?</text>
+        </g>
+        <!-- Mane, back -->
+        <path d="M104 52 C 66 46, 40 78, 48 112 C 36 134, 42 160, 54 180 L 82 178 C 70 150, 72 116, 92 84 Z" fill="url(#mane)" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <!-- Head and neck -->
+        <path d="M70 182 C 62 140, 66 104, 86 82 C 96 70, 106 62, 118 60 C 134 58, 146 72, 156 88 L 170 112 C 176 122, 170 134, 158 134 C 146 134, 138 128, 128 124 C 116 138, 112 158, 116 182 Z" fill="url(#coat)" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <!-- Ear -->
+        <path d="M98 70 L 92 42 L 114 62 Z" fill="url(#coat)" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M99 63 L 96 50 L 106 60 Z" fill="#ffb3d1"/>
+        <!-- Horn -->
+        <path d="M112 62 L 146 12 L 126 66 Z" fill="url(#horn)" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M118 52 L 130 55 M124 41 L 135 44 M131 30 L 140 33" stroke="#d99a1e" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Front mane flicks -->
+        <path d="M108 56 C 96 58, 86 68, 84 82 C 94 74, 102 70, 112 70 Z" fill="#ff7eb6" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M80 96 C 68 104, 64 118, 66 132 C 72 120, 80 112, 90 108 Z" fill="#b28dff" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <!-- Poker-face wink -->
+        <path d="M124 90 Q 133 83 142 90" fill="none" stroke="#23302a" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M126 88 L 122 82 M133 86 L 132 79 M140 88 L 143 82" stroke="#23302a" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="140" cy="106" rx="8" ry="5" fill="#ffb3d1" opacity=".8"/>
+        <ellipse cx="160" cy="120" rx="3" ry="2.2" fill="#23302a"/>
+        <path d="M146 128 Q 152 131 158 128" fill="none" stroke="#23302a" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Sparkles -->
+        <path d="M162 26 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#f6c445"/>
+        <path d="M30 60 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#5ec8e5"/>
+        <path d="M178 72 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#ff7eb6"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="Planning Poker home">
+        <svg aria-hidden="true"><use href="#unicorn"/></svg>
+        <span>Planning Poker</span>
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#features">Features</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap hero" id="top">
+      <div>
+        <span class="pill">🦄 Meet Uni, our poker-faced mascot</span>
+        <h1>Estimate together.<br><span class="shine">Reveal together.</span></h1>
+        <p class="lead">Planning Poker for agile teams. Share a link, pick a card in secret and flip everyone's votes at once, so the first number spoken never sways the room.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#how">See how it works</a>
+          <a class="btn btn-ghost" href="#features">What you get</a>
+        </div>
+      </div>
+      <div class="stage">
+        <svg class="mascot" viewBox="0 0 200 200" role="img" aria-labelledby="mascot-title">
+          <title id="mascot-title">Uni the unicorn winking while holding a hidden estimate card</title>
+          <use href="#unicorn"/>
+        </svg>
+      </div>
+    </div>
+
+    <section id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">How it works</h2>
+        <p class="sub">Three steps, no accounts, no spreadsheets.</p>
+        <ol class="steps">
+          <li class="card">
+            <span class="corner" aria-hidden="true">1</span>
+            <h3>Share a room link</h3>
+            <p>The first person in becomes the host. Everyone else joins from the same link with just a name.</p>
+          </li>
+          <li class="card">
+            <span class="corner" aria-hidden="true">2</span>
+            <h3>Vote in secret</h3>
+            <p>Pick your card. Others only see that you've voted, never what you chose.</p>
+          </li>
+          <li class="card">
+            <span class="corner" aria-hidden="true">3</span>
+            <h3>Reveal and talk</h3>
+            <p>The host flips every card at once. Highest and lowest explain, then the team agrees.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <h2 id="features-title">Built for real ceremonies</h2>
+        <p class="sub">Simple, quick, and fair to every voice in the room.</p>
+        <div class="features">
+          <div class="feature">
+            <span class="icon" aria-hidden="true">🔗</span>
+            <div><h3>No sign-up</h3><p>A link and a name is all it takes.</p></div>
+          </div>
+          <div class="feature">
+            <span class="icon" aria-hidden="true">🙈</span>
+            <div><h3>Hidden until reveal</h3><p>Votes stay secret until the host reveals them all together.</p></div>
+          </div>
+          <div class="feature">
+            <span class="icon" aria-hidden="true">🃏</span>
+            <div><h3>Your deck</h3><p>Fibonacci or T-shirt sizes, chosen when the room is created.</p></div>
+          </div>
+          <div class="feature">
+            <span class="icon" aria-hidden="true">👥</span>
+            <div><h3>Whole-team rooms</h3><p>Up to 50 people in a room.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="cta">
+        <h2>Ready to deal?</h2>
+        <p>Rooms are on their way. Uni is shuffling the deck.</p>
+        <a class="btn btn-ghost" href="https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam">Follow along on GitHub</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap bar">
+      <span>Planning Poker · built by SuperTeam, Gdańsk</span>
+      <span>🦄 Poker face on.</span>
+    </div>
+  </footer>
+</body>
+</html>
