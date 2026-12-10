@@ -187,6 +187,165 @@
     .center { text-align: center; }
     .big-emoji { font-size: 3rem; margin: 0; }
 
+    /* Battle */
+    .panel.battle { max-width: 64rem; }
+    .battle.shake { animation: shake .4s; }
+    @keyframes shake {
+      20% { transform: translate(-6px, 2px) rotate(-.4deg); } 40% { transform: translate(5px, -3px) rotate(.4deg); }
+      60% { transform: translate(-4px, 1px); } 80% { transform: translate(3px, -1px); }
+    }
+    .arena { display: grid; grid-template-columns: 1.1fr .9fr; gap: 1.5rem; align-items: start; }
+    .foe-wrap { margin: 0; text-align: center; overflow: hidden; padding-top: .5rem; }
+    .foe { position: relative; width: min(260px, 75%); margin-inline: auto; animation: float 4s ease-in-out infinite; }
+    .foe svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .foe.hurt svg { animation: hurt .35s; }
+    @keyframes hurt { 30% { transform: translateX(-8px) rotate(-6deg); filter: brightness(1.6) saturate(.4); } 70% { transform: translateX(6px) rotate(4deg); } }
+    .foe .poof, .foe .taunt { position: absolute; opacity: 0; pointer-events: none; }
+    .foe .poof { inset: 0; display: grid; place-items: center; font-size: 5rem; }
+    .foe .taunt {
+      top: 0; right: -.5rem; padding: .3rem .7rem; border-radius: 1rem; background: var(--surface);
+      border: 2px solid var(--text); font-weight: 800; font-size: .9rem; white-space: nowrap;
+    }
+    .foe.defeated svg { opacity: .35; filter: grayscale(1); transform: rotate(80deg) scale(.7); animation: ko 1.2s var(--ease) forwards; }
+    @keyframes ko {
+      0% { opacity: 1; filter: none; transform: none; } 25% { transform: rotate(-12deg) scale(1.05); }
+      45% { transform: rotate(10deg) scale(1.12); opacity: 1; filter: none; }
+      100% { transform: rotate(80deg) scale(.7); opacity: .35; filter: grayscale(1); }
+    }
+    .foe.defeated .poof { opacity: 1; animation: boom .9s .45s both; }
+    @keyframes boom { 0% { transform: scale(.2); opacity: 0; } 40% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    .foe.escaped svg { opacity: .45; transform: translateX(55%) rotate(8deg); animation: dash 1.8s forwards; }
+    @keyframes dash {
+      0% { opacity: 1; transform: none; } 20% { transform: translateX(-14px) scaleX(.92); opacity: 1; }
+      50% { transform: translateX(170%) rotate(8deg); opacity: 0; }
+      100% { transform: translateX(55%) rotate(8deg); opacity: .45; }
+    }
+    .foe.escaped .taunt { opacity: 1; animation: pop .5s 1.4s var(--ease) both; }
+    .traits { list-style: none; padding: 0; margin: .75rem 0 .5rem; display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+    .traits li, .rule-list li {
+      display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .65rem .2rem .3rem;
+      border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-weight: 700; font-size: .9rem;
+    }
+    .traits svg, .rule-list svg { width: 1.7rem; height: 1.7rem; flex: none; }
+    .traits .none { padding-left: .65rem; color: var(--muted); }
+    .health { display: flex; align-items: center; justify-content: center; gap: .5rem; flex-wrap: wrap; }
+    .hearts { display: inline-flex; flex-wrap: wrap; gap: .15rem; justify-content: center; max-width: 18rem; }
+    .health-num { font-weight: 800; color: #b8264d; }
+    @media (prefers-color-scheme: dark) { .health-num { color: #ff8aa8; } }
+    .heart { position: relative; width: 1.6rem; height: 1.5rem; display: inline-block; }
+    .heart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .heart .slot { fill: var(--line); }
+    .heart .half { fill: #ff4f7b; stroke: #23302a; stroke-width: 2.5; stroke-linejoin: round; }
+    .heart .l { clip-path: inset(-10% 50% -10% -10%); }
+    .heart .r { clip-path: inset(-10% -10% -10% 50%); }
+    .heart.crack { animation: quake .35s; }
+    .heart.crack .r { fill: #c9c4d6; transform: translate(2px, 2px) rotate(10deg); transition: transform .3s var(--ease), fill .3s; }
+    @keyframes quake { 25% { transform: rotate(-12deg); } 75% { transform: rotate(10deg); } }
+    .heart.broken .half { opacity: 0; }
+    .heart.broken .l { animation: fall-l .8s ease-in; }
+    .heart.broken .r { animation: fall-r .8s ease-in; }
+    @keyframes fall-l {
+      0% { opacity: 1; transform: none; } 25% { opacity: 1; transform: translate(-3px, -8px) rotate(-18deg) scale(1.2); }
+      100% { opacity: 0; transform: translate(-16px, 34px) rotate(-70deg); }
+    }
+    @keyframes fall-r {
+      0% { opacity: 1; transform: none; } 25% { opacity: 1; transform: translate(3px, -8px) rotate(18deg) scale(1.2); }
+      100% { opacity: 0; transform: translate(16px, 34px) rotate(70deg); }
+    }
+    .shard {
+      position: absolute; left: 45%; top: 40%; width: 6px; height: 6px; border-radius: 1px;
+      background: #ff4f7b; opacity: 0; animation: shard .7s ease-out;
+    }
+    @keyframes shard { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(220deg); } }
+    .rules { background: var(--bg); border: 1px dashed var(--line); border-radius: 1rem; padding: 1rem 1.1rem; }
+    .rules h2 { margin-top: 0; }
+    .rules .hint { min-height: 0; }
+    .rule-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+    .rule-list li { border-radius: .7rem; background: var(--surface); justify-content: space-between; }
+    .rule-list li span { flex: 1; }
+    .rule-list li b { font-size: 1rem; }
+    .rule-list li.here { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .rule-list li.split { margin-top: .4rem; }
+    .deck { display: flex; flex-wrap: wrap; gap: .6rem; padding-top: .9rem; }
+    .deck button {
+      font: inherit; font-weight: 800; font-size: 1.4rem; width: 3.6rem; height: 5rem; border-radius: .7rem;
+      border: 3px solid var(--text); background: var(--surface); color: var(--text); cursor: pointer;
+      box-shadow: 0 4px 0 rgba(var(--shadow), .25);
+      transition: transform var(--ease), box-shadow var(--ease), background var(--ease);
+    }
+    .deck button:hover:not(:disabled) { transform: translateY(-6px) rotate(-3deg); }
+    .deck button[aria-pressed="true"] {
+      background: var(--accent); color: var(--accent-ink); transform: translateY(-12px);
+      box-shadow: 0 12px 20px rgba(var(--shadow), .3); animation: pick .4s var(--ease);
+    }
+    @keyframes pick { 0% { transform: translateY(0) scale(.9); } 60% { transform: translateY(-18px) scale(1.1) rotate(4deg); } }
+    .deck button:disabled { opacity: .45; cursor: not-allowed; }
+    #reveal-btn { margin-top: .25rem; }
+    .table {
+      list-style: none; margin: 0; padding: 0;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: .6rem;
+    }
+    .seat {
+      display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem;
+      border: 1px solid var(--line); border-radius: .9rem; background: var(--bg);
+    }
+    .seat .avatar { width: 2.4rem; height: 2.4rem; border-width: 2px; }
+    .seat .who { flex: 1; }
+    .seat .state { display: block; font-size: .85rem; color: var(--muted); }
+    .seat.late { border-style: dashed; }
+    .seat.late .pcard, .seat.late .avatar { opacity: .5; }
+    .seat.exact { border-color: var(--accent); }
+    .pcard { position: relative; flex: none; width: 2.4rem; height: 3.3rem; perspective: 500px; }
+    .pcard .inner {
+      position: absolute; inset: 0; transform-style: preserve-3d;
+      transition: transform .6s cubic-bezier(.3, 1.6, .5, 1) var(--d, 0s);
+    }
+    .pcard .back, .pcard .front {
+      position: absolute; inset: 0; display: grid; place-items: center; border-radius: .45rem;
+      border: 2px solid var(--text); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      font-weight: 800;
+    }
+    .pcard .back { background: repeating-linear-gradient(45deg, #b28dff 0 5px, #cdb8ff 5px 10px); }
+    .pcard .front { background: var(--surface); transform: rotateY(180deg); }
+    .seat:not(.voted) .pcard .back { opacity: .3; border-style: dashed; background: none; }
+    .seat.flipped .pcard .inner { transform: rotateY(180deg); }
+    .seat.just .pcard { animation: drop .45s var(--ease); }
+    @keyframes drop { 0% { transform: translateY(-18px) rotate(-12deg); opacity: 0; } }
+    .result {
+      margin: 1.5rem 0 .5rem; padding: 1rem 1.25rem; border: 2px dashed var(--accent); border-radius: 1rem;
+      animation: pop .45s var(--ease) both;
+    }
+    .result h2 { margin: 0 0 .25rem; }
+    .answer { display: flex; gap: 1rem; align-items: center; }
+    .answer-card {
+      flex: none; display: grid; place-items: center; width: 4.2rem; height: 5.8rem; border-radius: .8rem;
+      border: 3px solid var(--text); background: var(--accent); color: var(--accent-ink); font-size: 2rem; font-weight: 900;
+      animation: flip-in .6s var(--ease) both;
+    }
+    @keyframes flip-in { from { transform: rotateY(90deg) scale(.6); } }
+    .breakdown { margin: 0; font-weight: 700; }
+    .damage-line { margin: .25rem 0 0; color: var(--muted); }
+    .outcome { font-size: clamp(1.2rem, 3vw, 1.6rem); font-weight: 900; margin: .75rem 0 0; }
+    .outcome:empty { display: none; }
+    .outcome.win { color: var(--accent); animation: pop .5s var(--ease) both; }
+    .countdown { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 20; }
+    .countdown span {
+      font-size: clamp(6rem, 22vw, 11rem); font-weight: 900; color: var(--accent);
+      text-shadow: 0 6px 0 rgba(var(--shadow), .25); animation: tick 1s forwards;
+    }
+    @keyframes tick { 0% { transform: scale(2.4); opacity: 0; } 20% { transform: scale(1); opacity: 1; } 75% { opacity: 1; } 100% { transform: scale(.6); opacity: 0; } }
+    .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 19; }
+    .confetti i {
+      position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px;
+      animation: confetti 2.6s cubic-bezier(.2, .6, .4, 1) forwards;
+    }
+    @keyframes confetti { to { transform: translate(var(--x), 110vh) rotate(var(--r)); } }
+    @media (max-width: 700px) {
+      .arena { grid-template-columns: 1fr; }
+      .deck button { width: 3rem; height: 4.2rem; font-size: 1.2rem; }
+      .answer-card { width: 3.4rem; height: 4.8rem; font-size: 1.6rem; }
+    }
+
     @media (max-width: 800px) {
       .hero { grid-template-columns: 1fr; text-align: center; padding-top: 1.5rem; }
       .hero .lead { margin-inline: auto; }
@@ -252,6 +411,114 @@
         <path d="M162 26 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#f6c445"/>
         <path d="M30 60 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#5ec8e5"/>
         <path d="M178 72 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#ff7eb6"/>
+      </symbol>
+
+      <!-- Starter monsters and traits, drawn in Uni's style. Traits are placed on any monster using per-monster anchors. -->
+      <linearGradient id="g-tunic" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7cc4f2"/>
+        <stop offset="1" stop-color="#4f97d6"/>
+      </linearGradient>
+      <linearGradient id="g-ogre" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#b8e39a"/>
+        <stop offset="1" stop-color="#76b866"/>
+      </linearGradient>
+      <linearGradient id="g-troll" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#c3cbef"/>
+        <stop offset="1" stop-color="#8e9bd0"/>
+      </linearGradient>
+      <linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f4f6fa"/>
+        <stop offset="1" stop-color="#a9b2c3"/>
+      </linearGradient>
+      <symbol id="m-gnome" viewBox="0 0 200 200">
+        <ellipse cx="100" cy="192" rx="52" ry="6" fill="#23302a" opacity=".12"/>
+        <ellipse cx="80" cy="183" rx="15" ry="8" fill="#8a5a33" stroke="#23302a" stroke-width="3"/>
+        <ellipse cx="120" cy="183" rx="15" ry="8" fill="#8a5a33" stroke="#23302a" stroke-width="3"/>
+        <path d="M60 182 C 56 142, 70 118, 100 116 C 130 118, 144 142, 140 182 Z" fill="url(#g-tunic)" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="54" cy="150" r="10" fill="#ffd9c2" stroke="#23302a" stroke-width="3"/>
+        <circle cx="146" cy="150" r="10" fill="#ffd9c2" stroke="#23302a" stroke-width="3"/>
+        <ellipse cx="63" cy="84" rx="9" ry="12" fill="#ffd9c2" stroke="#23302a" stroke-width="3"/>
+        <ellipse cx="137" cy="84" rx="9" ry="12" fill="#ffd9c2" stroke="#23302a" stroke-width="3"/>
+        <circle cx="100" cy="80" r="36" fill="#ffd9c2" stroke="#23302a" stroke-width="3"/>
+        <path d="M66 88 C 66 122, 80 148, 100 152 C 120 148, 134 122, 134 88 C 124 100, 112 104, 100 104 C 88 104, 76 100, 66 88 Z" fill="#f7f4ec" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M88 124 Q 100 130 112 124 M92 138 Q 100 142 108 138" fill="none" stroke="#d9ded6" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M77 66 L 92 71 M123 66 L 108 71" stroke="#23302a" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="86" cy="78" r="4.5" fill="#23302a"/>
+        <circle cx="114" cy="78" r="4.5" fill="#23302a"/>
+        <ellipse cx="76" cy="92" rx="6" ry="4" fill="#ffb3d1" opacity=".9"/>
+        <ellipse cx="124" cy="92" rx="6" ry="4" fill="#ffb3d1" opacity=".9"/>
+        <ellipse cx="100" cy="93" rx="11" ry="9" fill="#ff9e9e" stroke="#23302a" stroke-width="3"/>
+      </symbol>
+      <symbol id="m-ogre" viewBox="0 0 200 200">
+        <ellipse cx="100" cy="192" rx="66" ry="7" fill="#23302a" opacity=".12"/>
+        <ellipse cx="38" cy="80" rx="10" ry="14" fill="#9fd486" stroke="#23302a" stroke-width="3"/>
+        <ellipse cx="162" cy="80" rx="10" ry="14" fill="#9fd486" stroke="#23302a" stroke-width="3"/>
+        <rect x="64" y="160" width="26" height="28" rx="10" fill="#76b866" stroke="#23302a" stroke-width="3"/>
+        <rect x="110" y="160" width="26" height="28" rx="10" fill="#76b866" stroke="#23302a" stroke-width="3"/>
+        <path d="M100 40 C 150 40, 172 90, 168 140 C 166 170, 140 182, 100 182 C 60 182, 34 170, 32 140 C 28 90, 50 40, 100 40 Z" fill="url(#g-ogre)" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <ellipse cx="100" cy="146" rx="40" ry="28" fill="#d8f0c6" opacity=".8"/>
+        <circle cx="30" cy="140" r="13" fill="#9fd486" stroke="#23302a" stroke-width="3"/>
+        <circle cx="170" cy="140" r="13" fill="#9fd486" stroke="#23302a" stroke-width="3"/>
+        <path d="M72 70 Q 100 58 128 70" fill="none" stroke="#23302a" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="86" cy="82" r="5" fill="#23302a"/>
+        <circle cx="114" cy="82" r="5" fill="#23302a"/>
+        <ellipse cx="72" cy="98" rx="7" ry="4.5" fill="#ffb3d1" opacity=".8"/>
+        <ellipse cx="128" cy="98" rx="7" ry="4.5" fill="#ffb3d1" opacity=".8"/>
+        <path d="M96 88 Q 100 96 104 88" fill="none" stroke="#23302a" stroke-width="3" stroke-linecap="round"/>
+        <path d="M76 106 Q 100 124 124 106" fill="none" stroke="#23302a" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M84 111 L 87 98 L 92 114 Z M108 114 L 113 98 L 116 111 Z" fill="#fffbea" stroke="#23302a" stroke-width="2.5" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="m-troll" viewBox="0 0 200 200">
+        <ellipse cx="100" cy="192" rx="50" ry="6" fill="#23302a" opacity=".12"/>
+        <path d="M66 58 L 58 26 L 80 46 L 84 14 L 98 42 L 110 12 L 116 44 L 136 22 L 134 58 Z" fill="#ff9e5e" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M62 76 L 30 60 L 58 96 Z M138 76 L 170 60 L 142 96 Z" fill="#a9b4e0" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M70 186 C 64 150, 72 118, 100 112 C 128 118, 136 150, 130 186 Z" fill="url(#g-troll)" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M74 150 L 126 150" stroke="#23302a" stroke-width="3" opacity=".35"/>
+        <circle cx="62" cy="152" r="11" fill="#a9b4e0" stroke="#23302a" stroke-width="3"/>
+        <circle cx="138" cy="152" r="11" fill="#a9b4e0" stroke="#23302a" stroke-width="3"/>
+        <ellipse cx="100" cy="80" rx="40" ry="36" fill="url(#g-troll)" stroke="#23302a" stroke-width="3"/>
+        <circle cx="85" cy="70" r="8" fill="#ffffff" stroke="#23302a" stroke-width="2.5"/>
+        <circle cx="115" cy="70" r="8" fill="#ffffff" stroke="#23302a" stroke-width="2.5"/>
+        <circle cx="87" cy="72" r="3.5" fill="#23302a"/>
+        <circle cx="113" cy="72" r="3.5" fill="#23302a"/>
+        <path d="M80 104 Q 92 112 100 104" fill="none" stroke="#23302a" stroke-width="3" stroke-linecap="round"/>
+        <path d="M100 74 C 118 82, 126 104, 110 110 C 100 113, 94 100, 100 74 Z" fill="#8f9cc6" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="112" cy="98" r="2.5" fill="#6f7aa8"/>
+        <ellipse cx="72" cy="90" rx="6" ry="4" fill="#ffb3d1" opacity=".8"/>
+      </symbol>
+      <symbol id="t-hat" viewBox="0 0 60 60">
+        <path d="M6 50 C 20 57, 40 57, 54 50 L 46 43 L 30 3 L 14 43 Z" fill="#8d6bff" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M14 42 C 24 46, 36 46, 46 42 L 48 47 C 36 51, 24 51, 12 47 Z" fill="#f6c445"/>
+        <path d="M30 20 l2 5 5 1 -4 3 1 5 -4 -3 -4 3 1 -5 -4 -3 5 -1 Z" fill="#fff2b3"/>
+      </symbol>
+      <symbol id="t-club" viewBox="0 0 60 60">
+        <g transform="rotate(30 30 30)">
+          <rect x="26" y="30" width="9" height="28" rx="4" fill="#8a5a33" stroke="#23302a" stroke-width="3"/>
+          <ellipse cx="30" cy="19" rx="13" ry="17" fill="#b07a45" stroke="#23302a" stroke-width="3"/>
+          <path d="M18 10 L 10 6 L 15 15 Z M42 10 L 50 6 L 45 15 Z M17 24 L 8 26 L 17 30 Z M43 24 L 52 26 L 43 30 Z" fill="#e9e6f7" stroke="#23302a" stroke-width="2.5" stroke-linejoin="round"/>
+        </g>
+      </symbol>
+      <symbol id="t-armour" viewBox="0 0 60 60">
+        <path d="M8 12 L 22 7 Q 30 14 38 7 L 52 12 L 50 38 Q 30 58 10 38 Z" fill="url(#g-steel)" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M30 16 L 30 46" stroke="#23302a" stroke-width="2.5" opacity=".5"/>
+        <circle cx="15" cy="18" r="2.5" fill="#23302a"/><circle cx="45" cy="18" r="2.5" fill="#23302a"/>
+        <circle cx="17" cy="34" r="2.5" fill="#23302a"/><circle cx="43" cy="34" r="2.5" fill="#23302a"/>
+      </symbol>
+      <symbol id="t-eyes" viewBox="0 0 60 60">
+        <circle cx="12" cy="34" r="9" fill="#ffffff" stroke="#23302a" stroke-width="3"/>
+        <circle cx="30" cy="24" r="10" fill="#ffffff" stroke="#23302a" stroke-width="3"/>
+        <circle cx="48" cy="34" r="9" fill="#ffffff" stroke="#23302a" stroke-width="3"/>
+        <circle cx="13" cy="35" r="4" fill="#23302a"/><circle cx="31" cy="25" r="4.5" fill="#23302a"/><circle cx="47" cy="35" r="4" fill="#23302a"/>
+      </symbol>
+      <symbol id="t-sack" viewBox="0 0 60 60">
+        <path d="M18 22 C 6 30, 6 54, 30 56 C 54 54, 54 30, 42 22 Z" fill="#d2a565" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M20 22 L 30 13 L 40 22" fill="none" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="24" cy="12" r="6" fill="#f6c445" stroke="#23302a" stroke-width="2.5"/>
+        <circle cx="38" cy="10" r="5" fill="#f6c445" stroke="#23302a" stroke-width="2.5"/>
+        <path d="M24 38 L 36 38" stroke="#23302a" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+      </symbol>
+      <symbol id="heart" viewBox="0 0 32 30">
+        <path d="M16 28 C 6 20, 1 14, 2 8.5 C 3 3.5, 8 1.5, 11.5 2.5 C 13.5 3, 15 4.5, 16 6.5 C 17 4.5, 18.5 3, 20.5 2.5 C 24 1.5, 29 3.5, 30 8.5 C 31 14, 26 20, 16 28 Z"/>
       </symbol>
     </defs>
   </svg>
@@ -389,9 +656,62 @@
 
     <section id="v-started" class="panel" aria-labelledby="started-title" hidden>
       <h1 id="started-title" tabindex="-1">The quest has begun! 🦄</h1>
-      <p class="sub">Your unicorns are ready. The first monster is warming up.</p>
+      <p id="started-sub" class="sub">Your unicorns are ready. The first monster is warming up.</p>
       <ul id="roster-started" class="roster" aria-label="Unicorns on the quest"></ul>
     </section>
+
+    <section id="v-battle" class="panel battle" aria-labelledby="battle-title" hidden>
+      <h1 id="battle-title" tabindex="-1">A wild monster appears!</h1>
+      <p id="battle-sub" class="sub">Judge its traits with the rule card, then pick your card in secret.</p>
+      <div id="arena" class="arena">
+        <figure class="foe-wrap">
+          <div id="foe" class="foe">
+            <svg viewBox="0 0 200 200" role="img" aria-labelledby="foe-label">
+              <title id="foe-label"></title>
+              <g id="foe-back"></g>
+              <use id="foe-body" href="#m-gnome"/>
+              <g id="foe-front"></g>
+            </svg>
+            <span class="poof" aria-hidden="true">💥</span>
+            <span class="taunt" aria-hidden="true">Ha ha, too slow! 💨</span>
+          </div>
+          <figcaption>
+            <ul id="foe-traits" class="traits" aria-label="Visible traits"></ul>
+            <div class="health">
+              <span id="health-text" class="sr-only"></span>
+              <span id="hearts" class="hearts" aria-hidden="true"></span>
+              <span id="health-num" class="health-num" aria-hidden="true"></span>
+            </div>
+          </figcaption>
+        </figure>
+        <aside class="rules" aria-labelledby="rules-title">
+          <h2 id="rules-title">📜 Rule card</h2>
+          <p class="hint">Start with the monster's base value and add every trait it shows. That total is its correct estimate.</p>
+          <ul id="rules" class="rule-list"></ul>
+        </aside>
+      </div>
+      <div id="result" class="result" hidden>
+        <div class="answer">
+          <span id="answer-card" class="answer-card"></span>
+          <div>
+            <h2>Correct answer</h2>
+            <p id="breakdown" class="breakdown"></p>
+            <p id="damage-line" class="damage-line"></p>
+          </div>
+        </div>
+        <p id="outcome" class="outcome"></p>
+      </div>
+      <div id="play">
+        <h2 id="deck-title">Pick your card</h2>
+        <div id="deck" class="deck" role="group" aria-labelledby="deck-title"></div>
+        <p id="vote-status" class="hint"></p>
+        <button id="reveal-btn" class="btn btn-ghost" type="button" hidden>Reveal now</button>
+      </div>
+      <h2 id="table-title">Unicorns at the table</h2>
+      <ul id="table" class="table" aria-labelledby="table-title"></ul>
+    </section>
+    <div id="countdown" class="countdown" aria-hidden="true" hidden></div>
+    <div id="confetti" class="confetti" aria-hidden="true"></div>
 
     <section id="v-error" class="panel center" aria-labelledby="error-title" hidden>
       <p class="big-emoji" aria-hidden="true">🌧️</p>
@@ -434,10 +754,119 @@
       ];
       var DEFAULT_UNICORN = { color: { name: 'grey', hex: '#d4d4dc' }, title: 'Mystery Unicorn' };
 
+      // All battle rules live here so later Stories can add levels and tune the numbers in one place
+      var GAME = {
+        deck: ['1', '2', '3', '5', '8', '13', '21'],
+        playerLevel: 1,
+        missPenaltyPerStep: 0.5,
+        healthPerPlayer: 0.6,
+        countdownSeconds: 3,
+        codeVersion: 'v1',
+        monsters: {
+          gnome: { name: 'Gnome', base: 1, anchors: { hat: [62, 2, 76], club: [128, 102, 56], armour: [70, 118, 60], eyes: [80, 34, 40], sack: [8, 112, 54] } },
+          ogre: { name: 'Ogre', base: 3, anchors: { hat: [66, -6, 68], club: [148, 86, 62], armour: [62, 104, 76], eyes: [80, 34, 40], sack: [-4, 98, 60] } },
+          troll: { name: 'Troll', base: 5, anchors: { hat: [64, -24, 72], club: [124, 106, 58], armour: [70, 116, 60], eyes: [80, 28, 40], sack: [14, 114, 54] } }
+        },
+        traits: {
+          hat: { name: 'Pointy hat', value: 1 },
+          club: { name: 'Spiked club', value: 2 },
+          armour: { name: 'Iron armour', value: 3 },
+          eyes: { name: 'Extra eyes', value: 5 },
+          sack: { name: 'Loot sack', value: 8, behind: true }
+        },
+        // Every encounter adds up to a card in the deck
+        encounters: [
+          { monster: 'gnome', traits: [] },
+          { monster: 'gnome', traits: ['hat'] },
+          { monster: 'gnome', traits: ['club'] },
+          { monster: 'gnome', traits: ['hat', 'armour'] },
+          { monster: 'ogre', traits: ['club'] },
+          { monster: 'ogre', traits: ['eyes'] },
+          { monster: 'troll', traits: ['armour'] },
+          { monster: 'ogre', traits: ['club', 'armour', 'eyes'] },
+          { monster: 'troll', traits: ['sack'] },
+          { monster: 'troll', traits: ['hat', 'club', 'eyes', 'sack'] }
+        ]
+      };
+
+      var MAX_ROOM_USERS = 50;
+
+      function hashText(text) {
+        var h = 2166136261;
+        for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return h >>> 0;
+      }
+
+      function pickEncounter(room, round) {
+        return hashText(room + '#' + round) % GAME.encounters.length;
+      }
+
+      function encounterParts(enc) {
+        var m = GAME.monsters[enc.monster];
+        var parts = [{ name: m.name, value: m.base }];
+        enc.traits.forEach(function (t) { parts.push({ name: GAME.traits[t].name, value: GAME.traits[t].value }); });
+        var total = parts.reduce(function (sum, p) { return sum + p.value; }, 0);
+        return { parts: parts, total: total };
+      }
+
+      function healthFor(players) {
+        return Math.max(1, Math.ceil(players * GAME.healthPerPlayer));
+      }
+
+      function scoreVote(card, answer) {
+        var idx = GAME.deck.indexOf(card);
+        if (idx < 0) return { steps: null, share: 0 };
+        var steps = Math.abs(idx - GAME.deck.indexOf(String(answer)));
+        return { steps: steps, share: Math.max(0, GAME.playerLevel - GAME.missPenaltyPerStep * steps) };
+      }
+
+      // The referee (host) votes "<card>~<code>"; everyone else votes just "<card>"
+      function splitVote(value) {
+        if (typeof value !== 'string') return null;
+        var i = value.indexOf('~');
+        return { card: (i < 0 ? value : value.slice(0, i)).trim(), code: i < 0 ? '' : value.slice(i + 1) };
+      }
+
+      function makeCode(encounter, health) {
+        return GAME.codeVersion + '.' + encounter + '.' + health;
+      }
+
+      function parseCode(code) {
+        var m = /^v1\.(\d{1,2})\.(\d{1,3})$/.exec(code || '');
+        if (!m) return null;
+        var encounter = +m[1], health = +m[2];
+        if (encounter >= GAME.encounters.length || health < 1 || health > healthFor(MAX_ROOM_USERS)) return null;
+        return { encounter: encounter, health: health };
+      }
+
+      function scoreRound(state) {
+        var votes = state.votes || {};
+        var host = splitVote(votes[state.hostId]);
+        var code = host && parseCode(host.code);
+        if (!code) return { error: true };
+        var enc = GAME.encounters[code.encounter];
+        var sum = encounterParts(enc);
+        var damage = 0;
+        var players = {};
+        state.users.forEach(function (u) {
+          var v = splitVote(votes[u.id]);
+          var card = v && v.card ? v.card : null;
+          var s = card ? scoreVote(card, sum.total) : { steps: null, share: 0 };
+          damage += s.share;
+          players[u.id] = { card: card, steps: s.steps, share: s.share };
+        });
+        return {
+          encounter: code.encounter, health: code.health, answer: sum.total, parts: sum.parts,
+          players: players, damage: damage, defeated: damage >= code.health
+        };
+      }
+
       var $ = function (id) { return document.getElementById(id); };
       var landing = $('main');
       var questEl = $('quest');
-      var views = ['name', 'connecting', 'lobby', 'started', 'error'];
+      var views = ['name', 'connecting', 'lobby', 'started', 'battle', 'error'];
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var SVG_NS = 'http://www.w3.org/2000/svg';
       var quest = null;
       var retryAction = null;
 
@@ -508,6 +937,7 @@
       function closeSocket(q) {
         if (!q) return;
         clearTimeout(q.timer);
+        clearBattleTimers(q);
         if (q.ws) {
           q.ws.onopen = q.ws.onmessage = q.ws.onclose = q.ws.onerror = null;
           try { q.ws.close(); } catch (e) { /* already closed */ }
@@ -568,6 +998,14 @@
         q.opened = false;
         q.startPending = false;
         q.known = null;
+        q.phase = null;
+        q.resetSent = false;
+        q.round = null;
+        q.myCard = null;
+        q.lastSent = null;
+        q.countdown = false;
+        q.timers = [];
+        q.votedSeen = {};
         show('connecting');
 
         var url = BACKEND + '?room=' + encodeURIComponent(q.room) + '&name=' + encodeURIComponent(q.wireName);
@@ -599,6 +1037,7 @@
           render(q);
         } else if (msg.type === 'error') {
           q.startPending = false;
+          // Once the quest has started, races such as a duplicate reveal or a late vote are expected and handled quietly
           if (q.state && !q.started) {
             if (msg.message !== 'Votes are already revealed') q.note = msg.message;
             renderStartButton(q);
@@ -652,7 +1091,7 @@
           Object.keys(q.known).forEach(function (id) { if (!current[id]) messages.push(q.known[id].label + ' left'); });
           if (q.wasHost === false && q.state.hostId === q.myId) messages.push('You are now the host');
         }
-        $('announcer').textContent = messages.join('. ');
+        if (messages.length) announce(messages.join('. '));
         var fresh = {};
         users.forEach(function (u) { if (q.known && !q.known[u.id]) fresh[u.id] = true; });
         q.known = current;
@@ -676,8 +1115,7 @@
         var users = describeUsers(q);
         var fresh = announceChanges(q, users);
         if (q.started) {
-          if ($('v-started').hidden) show('started');
-          renderRoster($('roster-started'), users, q, fresh);
+          renderQuest(q, users, fresh);
           return;
         }
         if ($('v-lobby').hidden) {
@@ -690,6 +1128,453 @@
         q.note = null;
         renderStartButton(q);
       }
+
+      /* ---------- Battle ---------- */
+
+      function announce(text) {
+        var el = $('announcer');
+        // Live regions ignore an unchanged text, so nudge repeats
+        el.textContent = el.textContent === text ? text + '\u00a0' : text;
+      }
+
+      function send(q, msg) {
+        if (q.ws && q.ws.readyState === WebSocket.OPEN) q.ws.send(JSON.stringify(msg));
+      }
+
+      function later(q, fn, ms) {
+        if (reduceMotion.matches || !ms) { fn(); return; }
+        q.timers.push(setTimeout(function () { if (quest === q) fn(); }, ms));
+      }
+
+      function clearBattleTimers(q) {
+        (q.timers || []).forEach(clearTimeout);
+        q.timers = [];
+        q.countdown = false;
+        $('countdown').hidden = true;
+      }
+
+      function svgUse(href, attrs) {
+        var svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('viewBox', href.indexOf('#m-') === 0 ? '0 0 200 200' : '0 0 60 60');
+        svg.setAttribute('aria-hidden', 'true');
+        var use = document.createElementNS(SVG_NS, 'use');
+        use.setAttribute('href', href);
+        svg.appendChild(use);
+        if (attrs) Object.keys(attrs).forEach(function (k) { svg.setAttribute(k, attrs[k]); });
+        return svg;
+      }
+
+      function isHost(q) { return q.state.hostId === q.myId; }
+
+      function drawMonster(enc) {
+        var m = GAME.monsters[enc.monster];
+        var back = $('foe-back'), front = $('foe-front');
+        back.textContent = '';
+        front.textContent = '';
+        $('foe-body').setAttribute('href', '#m-' + enc.monster);
+        enc.traits.forEach(function (t) {
+          var a = m.anchors[t];
+          var use = document.createElementNS(SVG_NS, 'use');
+          use.setAttribute('href', '#t-' + t);
+          use.setAttribute('x', a[0]);
+          use.setAttribute('y', a[1]);
+          use.setAttribute('width', a[2]);
+          use.setAttribute('height', a[2]);
+          (GAME.traits[t].behind ? back : front).appendChild(use);
+        });
+        var names = enc.traits.map(function (t) { return GAME.traits[t].name.toLowerCase(); });
+        $('foe-label').textContent = m.name + (names.length ? ' with ' + names.join(', ') : ' with no traits');
+        $('foe').className = 'foe';
+
+        var list = $('foe-traits');
+        list.textContent = '';
+        if (!enc.traits.length) {
+          var none = document.createElement('li');
+          none.className = 'none';
+          none.textContent = 'No traits, just a plain ' + m.name.toLowerCase();
+          list.appendChild(none);
+        }
+        enc.traits.forEach(function (t) {
+          var li = document.createElement('li');
+          li.appendChild(svgUse('#t-' + t));
+          li.appendChild(document.createTextNode(GAME.traits[t].name));
+          list.appendChild(li);
+        });
+
+        var rules = $('rules');
+        rules.textContent = '';
+        var addRule = function (icon, label, value, here, split) {
+          var li = document.createElement('li');
+          li.className = (here ? 'here' : '') + (split ? ' split' : '');
+          li.appendChild(icon);
+          var span = document.createElement('span');
+          span.textContent = label;
+          var b = document.createElement('b');
+          b.textContent = value;
+          li.appendChild(span);
+          li.appendChild(b);
+          rules.appendChild(li);
+        };
+        Object.keys(GAME.monsters).forEach(function (id) {
+          var mon = GAME.monsters[id];
+          addRule(svgUse('#m-' + id), mon.name + ' starts at', String(mon.base), id === enc.monster);
+        });
+        Object.keys(GAME.traits).forEach(function (t, i) {
+          addRule(svgUse('#t-' + t), GAME.traits[t].name, '+' + GAME.traits[t].value, enc.traits.indexOf(t) !== -1, i === 0);
+        });
+      }
+
+      function drawHearts(health) {
+        var box = $('hearts');
+        box.textContent = '';
+        for (var i = 0; i < health; i++) {
+          var h = document.createElement('span');
+          h.className = 'heart';
+          h.appendChild(svgUse('#heart', { viewBox: '0 0 32 30', class: 'slot' }));
+          h.appendChild(svgUse('#heart', { viewBox: '0 0 32 30', class: 'half l' }));
+          h.appendChild(svgUse('#heart', { viewBox: '0 0 32 30', class: 'half r' }));
+          box.appendChild(h);
+        }
+        setHealthText(health, health);
+      }
+
+      function setHealthText(left, health) {
+        var shown = Math.max(0, left);
+        $('health-num').textContent = formatNum(shown) + ' / ' + health;
+        $('health-text').textContent = 'Health: ' + formatNum(shown) + ' of ' + health;
+      }
+
+      function formatNum(n) { return String(Math.round(n * 10) / 10); }
+
+      function buildDeck(q) {
+        var deck = $('deck');
+        deck.textContent = '';
+        GAME.deck.forEach(function (value) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = value;
+          b.setAttribute('aria-pressed', 'false');
+          b.addEventListener('click', function () { pickCard(q, value); });
+          deck.appendChild(b);
+        });
+      }
+
+      function enterBattle(q, enc) {
+        drawMonster(GAME.encounters[enc]);
+        $('result').hidden = true;
+        $('outcome').textContent = '';
+        $('outcome').className = 'outcome';
+        $('arena').hidden = false;
+        $('play').hidden = false;
+        if ($('v-battle').hidden) show('battle');
+      }
+
+      function enterVoting(q, users) {
+        q.phase = 'voting';
+        q.roundIds = {};
+        users.forEach(function (u) { q.roundIds[u.id] = true; });
+        q.round = { encounter: pickEncounter(q.room, 1), health: healthFor(users.length) };
+        q.myCard = null;
+        q.lastSent = null;
+        q.votedSeen = {};
+        q.countdownDone = false;
+        q.revealAsked = false;
+        buildDeck(q);
+        drawHearts(q.round.health);
+        var name = GAME.monsters[GAME.encounters[q.round.encounter].monster].name;
+        $('battle-title').textContent = 'A wild ' + name + ' appears!';
+        $('battle-sub').textContent = 'Judge its traits with the rule card, then pick your card in secret.';
+        enterBattle(q, q.round.encounter);
+        announce('A wild ' + name + ' appears with ' + $('foe-label').textContent.replace(/^\S+ with /, '') + '. Pick your card.');
+      }
+
+      function sendVote(q) {
+        if (q.myCard == null) return;
+        var value = q.myCard + (isHost(q) ? '~' + makeCode(q.round.encounter, q.round.health) : '');
+        if (value === q.lastSent) return;
+        q.lastSent = value;
+        send(q, { type: 'vote', value: value });
+      }
+
+      function pickCard(q, value) {
+        if (quest !== q || q.phase !== 'voting' || q.state.revealed || q.myCard === value) return;
+        q.myCard = value;
+        sendVote(q);
+        $('deck').querySelectorAll('button').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.textContent === value));
+        });
+        renderVoteStatus(q);
+        announce('You picked ' + value);
+      }
+
+      // Only the host reveals, and its vote must carry the game-state code or nobody can score the round
+      function refereeReveal(q) {
+        if (q.phase !== 'voting' || q.state.revealed || !isHost(q)) return;
+        q.revealAsked = true;
+        var value = (q.myCard || '') + '~' + makeCode(q.round.encounter, q.round.health);
+        if (value !== q.lastSent) {
+          q.lastSent = value;
+          send(q, { type: 'vote', value: value });
+        }
+        send(q, { type: 'reveal' });
+      }
+
+      function startCountdown(q) {
+        q.countdown = true;
+        announce('Everyone has voted. Revealing in 3, 2, 1.');
+        var n = GAME.countdownSeconds;
+        var box = $('countdown');
+        var tick = function () {
+          if (quest !== q || q.phase !== 'voting') { box.hidden = true; return; }
+          if (n === 0) { box.hidden = true; q.countdownDone = true; refereeReveal(q); return; }
+          box.textContent = '';
+          var span = document.createElement('span');
+          span.textContent = n;
+          box.appendChild(span);
+          box.hidden = false;
+          n--;
+          q.timers.push(setTimeout(tick, 1000));
+        };
+        tick();
+      }
+
+      function countedUsers(q, users) {
+        return users.filter(function (u) { return q.roundIds && q.roundIds[u.id]; });
+      }
+
+      function renderVoteStatus(q) {
+        var voted = {};
+        q.state.users.forEach(function (u) { voted[u.id] = u.hasVoted; });
+        var counted = countedUsers(q, q.state.users);
+        var done = counted.filter(function (u) { return voted[u.id]; }).length;
+        $('vote-status').textContent = (q.myCard
+          ? 'You picked ' + q.myCard + '. You can change it until the cards are revealed. '
+          : 'Pick a card. Nobody sees it until the reveal. ') + done + ' of ' + counted.length + ' voted.';
+      }
+
+      function seatFor(q, u, opts) {
+        var li = document.createElement('li');
+        li.className = 'seat' + (opts.cls ? ' ' + opts.cls : '');
+        li.style.setProperty('--c', u.color.hex);
+        li.innerHTML =
+          '<span class="pcard" aria-hidden="true"><span class="inner"><span class="back"></span><span class="front"></span></span></span>' +
+          '<span class="avatar" aria-hidden="true"><svg viewBox="0 0 200 200"><use href="#unicorn"/></svg></span>' +
+          '<span class="who"><span class="name"></span><span class="badge" hidden>Host</span><span class="sr-only card-sr"></span><span class="state"></span></span>';
+        li.querySelector('.name').textContent = u.label + (u.id === q.myId ? ' (you)' : '');
+        li.querySelector('.badge').hidden = u.id !== q.state.hostId;
+        li.querySelector('.state').textContent = opts.state;
+        li.querySelector('.front').textContent = opts.card || '';
+        if (opts.cardText) li.querySelector('.card-sr').textContent = ', ' + opts.cardText + ', ';
+        return li;
+      }
+
+      function renderVoting(q, users) {
+        if (q.myCard != null) sendVote(q);
+        var voted = {};
+        q.state.users.forEach(function (u) { voted[u.id] = u.hasVoted; });
+        var table = $('table');
+        table.textContent = '';
+        users.forEach(function (u) {
+          var late = !q.roundIds[u.id];
+          var cls = late ? 'late' : voted[u.id] ? 'voted' + (q.votedSeen[u.id] ? '' : ' just') : '';
+          if (voted[u.id]) q.votedSeen[u.id] = true;
+          table.appendChild(seatFor(q, u, {
+            cls: cls,
+            state: late ? 'Joined mid-round' : voted[u.id] ? 'Voted \u2713' : 'Thinking\u2026'
+          }));
+        });
+        renderVoteStatus(q);
+        $('reveal-btn').hidden = !isHost(q);
+        // A host promoted after the countdown finished must still send the reveal
+        if (q.countdownDone && !q.revealAsked) refereeReveal(q);
+        var counted = countedUsers(q, users);
+        if (!q.countdown && counted.length && counted.every(function (u) { return voted[u.id]; })) startCountdown(q);
+      }
+
+      function stepsLabel(p) {
+        if (!p.card) return 'No vote';
+        if (p.steps === null) return 'Not a deck card \u00b7 no damage';
+        if (p.steps === 0) return 'Exact! +' + formatNum(p.share) + ' damage';
+        return p.steps + (p.steps === 1 ? ' step' : ' steps') + ' off \u00b7 +' + formatNum(p.share) + ' damage';
+      }
+
+      function enterResult(q, users) {
+        q.phase = 'result';
+        clearBattleTimers(q);
+        var res = scoreRound(q.state);
+        var hadFocus = $('play').contains(document.activeElement);
+        $('play').hidden = true;
+        $('deck').querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+        if (hadFocus) $('battle-title').focus();
+
+        if (res.error) {
+          $('battle-title').textContent = 'The referee\u2019s scroll got smudged';
+          $('battle-sub').textContent = 'We couldn\u2019t read the host\u2019s game details, so this round can\u2019t be scored. The cards are still shown below.';
+          drawRevealedTable(q, users, null);
+          announce('This round could not be scored. The cards are shown.');
+          return;
+        }
+
+        if (q.round.encounter !== res.encounter) drawMonster(GAME.encounters[res.encounter]);
+        if ($('hearts').children.length !== res.health) drawHearts(res.health);
+        var name = GAME.monsters[GAME.encounters[res.encounter].monster].name;
+        $('battle-title').textContent = 'Cards on the table!';
+        $('battle-sub').textContent = 'Let\u2019s see how close the unicorns got.';
+
+        var flipTime = drawRevealedTable(q, users, res);
+        later(q, function () { showAnswer(res); }, flipTime);
+        var hitEnd = breakHearts(q, res, flipTime + 900);
+        later(q, function () { showOutcome(q, res, name); }, hitEnd + 400);
+      }
+
+      function drawRevealedTable(q, users, res) {
+        var table = $('table');
+        table.textContent = '';
+        var seats = [];
+        users.forEach(function (u) {
+          var v = splitVote((q.state.votes || {})[u.id]);
+          var p = res ? res.players[u.id] : { card: v && v.card ? v.card : null };
+          var shown = p.card ? (GAME.deck.indexOf(p.card) < 0 ? '?' : p.card) : '\u2013';
+          var late = !q.roundIds[u.id];
+          var state = late && !p.card ? 'Joined mid-round' : res ? stepsLabel(p) : (p.card ? 'Voted ' + shown : 'No vote');
+          var li = seatFor(q, u, {
+            cls: (p.card ? 'voted' : '') + (late ? ' late' : '') + (res && p.steps === 0 ? ' exact' : ''),
+            state: state, card: shown,
+            cardText: p.card ? (shown === '?' ? 'card not in the deck' : 'card ' + shown) : ''
+          });
+          seats.push(li);
+          table.appendChild(li);
+        });
+        // All cards flip together (AC06)
+        later(q, function () { seats.forEach(function (li) { li.classList.add('flipped'); }); }, 60);
+        return 750;
+      }
+
+      function showAnswer(res) {
+        $('answer-card').textContent = res.answer;
+        $('breakdown').textContent = res.parts.map(function (p) { return p.name + ' ' + p.value; }).join(' + ') + ' = ' + res.answer;
+        $('damage-line').textContent = 'Team damage: ' + formatNum(res.damage) + ' against ' + res.health + ' health.';
+        $('result').hidden = false;
+      }
+
+      function shatter(heart) {
+        heart.classList.add('broken');
+        if (reduceMotion.matches) return;
+        for (var i = 0; i < 6; i++) {
+          var s = document.createElement('i');
+          s.className = 'shard';
+          var angle = (Math.PI * 2 * i) / 6 + Math.random();
+          s.style.setProperty('--x', Math.round(Math.cos(angle) * 28) + 'px');
+          s.style.setProperty('--y', Math.round(Math.sin(angle) * 28 + 10) + 'px');
+          heart.appendChild(s);
+        }
+      }
+
+      function hit(q) {
+        var panel = $('v-battle'), foe = $('foe');
+        panel.classList.remove('shake');
+        foe.classList.remove('hurt');
+        void panel.offsetWidth;
+        panel.classList.add('shake');
+        foe.classList.add('hurt');
+      }
+
+      // Breaks one heart per full point of damage, cracks one for a half point; returns when the last hit lands
+      function breakHearts(q, res, start) {
+        var hearts = Array.prototype.slice.call($('hearts').children).reverse();
+        var whole = Math.min(res.health, Math.floor(res.damage));
+        var half = res.damage < res.health && res.damage % 1 !== 0;
+        var gap = 320, t = start;
+        hearts.slice(0, whole).forEach(function (heart, i) {
+          later(q, function () {
+            shatter(heart);
+            hit(q);
+            setHealthText(res.health - (i + 1), res.health);
+          }, t);
+          t += gap;
+        });
+        if (half && hearts[whole]) {
+          later(q, function () {
+            hearts[whole].classList.add('crack');
+            hit(q);
+            setHealthText(res.health - res.damage, res.health);
+          }, t);
+          t += gap;
+        }
+        return t;
+      }
+
+      function showOutcome(q, res, name) {
+        var out = $('outcome');
+        var foe = $('foe');
+        foe.classList.remove('hurt');
+        if (res.defeated) {
+          foe.classList.add('defeated');
+          out.className = 'outcome win';
+          out.textContent = 'Victory! The ' + name + ' is defeated \ud83c\udf89';
+          $('battle-title').textContent = 'The ' + name + ' is defeated!';
+          confetti();
+        } else {
+          foe.classList.add('escaped');
+          out.className = 'outcome';
+          out.textContent = 'The ' + name + ' escaped with ' + formatNum(res.health - res.damage) + ' health left \ud83d\udca8';
+          $('battle-title').textContent = 'The ' + name + ' escaped!';
+        }
+        announce('The correct answer was ' + res.answer + '. The team dealt ' + formatNum(res.damage) +
+          ' damage. ' + (res.defeated ? 'The ' + name + ' is defeated!' : 'The ' + name + ' escaped.'));
+      }
+
+      function confetti() {
+        if (reduceMotion.matches) return;
+        var box = $('confetti');
+        var colors = ['#ff7eb6', '#b28dff', '#5ec8e5', '#7ee0a6', '#f6c445'];
+        for (var i = 0; i < 60; i++) {
+          var c = document.createElement('i');
+          c.style.left = Math.random() * 100 + 'vw';
+          c.style.background = colors[i % colors.length];
+          c.style.animationDelay = Math.random() * 0.5 + 's';
+          c.style.setProperty('--x', Math.round(Math.random() * 200 - 100) + 'px');
+          c.style.setProperty('--r', Math.round(Math.random() * 720 - 360) + 'deg');
+          box.appendChild(c);
+        }
+        setTimeout(function () { box.textContent = ''; }, 3500);
+      }
+
+      function renderQuest(q, users, fresh) {
+        var s = q.state;
+        if (s.revealed) {
+          if (q.phase === 'result' || q.phase === 'watching') return;
+          if (q.phase === 'voting') return enterResult(q, users);
+          // Story 8's start reveal has no votes; votes mean a battle round finished before this tab joined it
+          if (!q.phase && s.votes && Object.keys(s.votes).length) {
+            q.phase = 'watching';
+            $('started-sub').textContent = 'A battle is already under way. You\u2019ll join in from the next monster.';
+            show('started');
+            renderRoster($('roster-started'), users, q, fresh);
+            return;
+          }
+          q.phase = 'starting';
+          if ($('v-started').hidden) {
+            $('started-sub').textContent = 'Your unicorns are ready. The first monster is warming up.';
+            show('started');
+          }
+          renderRoster($('roster-started'), users, q, fresh);
+          // Story 8 starts the quest with a reveal; the host resets once to open voting on the first monster
+          if (isHost(q) && !q.resetSent) {
+            q.resetSent = true;
+            send(q, { type: 'reset' });
+          }
+          return;
+        }
+        if (q.phase === 'starting') enterVoting(q, users);
+        if (q.phase === 'voting') renderVoting(q, users);
+      }
+
+      $('reveal-btn').addEventListener('click', function () {
+        var q = quest;
+        if (!q || !q.state || !isHost(q) || q.revealAsked) return;
+        refereeReveal(q);
+      });
 
       /* ---------- Events ---------- */
 
