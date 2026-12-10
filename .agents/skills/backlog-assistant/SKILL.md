@@ -89,6 +89,6 @@ If the user's intent is unclear, ask which of the four workflows they want to ru
 When the user asks to fetch a Ticket (`#N`) or an Epic and its Stories:
 
 1. Read the issue from GitHub using `references/github-cli.md` (no `approve` needed — read-only).
-2. Save the Ticket as a Markdown file inside the discovered `.backlog/` folder (e.g. `.backlog/tickets/epic-4-<slug>.md` or `.backlog/tickets/story-1-<slug>.md`). Epic files use the issue number; Story files are numbered 1, 2, 3… in the order they were created, with the GitHub issue number kept on the `Issue:` line inside the file. A new Story takes the next free number.
+2. Save the Ticket as a Markdown file inside the discovered `.backlog/` folder (e.g. `.backlog/tickets/epic-1-<slug>.md` or `.backlog/tickets/story-1-<slug>.md`). Epics and Stories are each numbered 1, 2, 3… in the order they were created, with the GitHub issue number kept on the `Issue:` line inside the file. A new Epic or Story takes the next free number for its type.
 3. If fetching an Epic and its Stories, also fetch all linked native sub-issues and save each Story as its own Markdown file in the same folder.
 4. Report which files were saved and summarise their titles and issue numbers.
