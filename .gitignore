@@ -1,10 +1,6 @@
 # dependencies
 node_modules/
 
-# local backlog files (keep config tracked)
-.backlog/**
-!.backlog/config.json
-
 # other
 .DS_Store
 
