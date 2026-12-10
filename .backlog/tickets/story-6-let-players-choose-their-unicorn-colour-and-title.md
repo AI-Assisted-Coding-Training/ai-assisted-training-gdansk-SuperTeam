@@ -53,7 +53,7 @@ Story: 6 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-t
 | TC02 | Type a name | The name appears next to the preview as plain text, with no HTML run |
 | TC03 | Reload the name screen 10 times | Colour and title vary between loads and always come from the lists (8 colours, 16 titles) |
 | TC04 | Join without touching the pickers | Every tab shows the previewed colour and title in the lobby |
-| TC05 | Press the random button | Preview and pickers change together to a new pair |
+| TC05 | Press the random button ("Surprise me") | Preview and pickers change together to a new pair, and both the colour and the title are different from before |
 | TC06 | Type a name, then press random | The name text stays, and only colour and title change |
 
 ### Choosing and sharing (AC02, AC03, AC06, AC07)
@@ -72,7 +72,7 @@ Story: 6 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-t
 |---|---|---|
 | TC14 | After joining, look in the lobby and in battle | No colour or title picker is offered |
 | TC15 | Refresh after joining | The name screen shows a new random pick, and the player rejoins as a new player |
-| TC16 | Join while offline, restore the connection, then press "Try again" | **Needs decision:** same choice kept, or a new random one? |
+| TC16 | Join while offline, restore the connection, then press "Try again" | The same unicorn (colour, title and accessory) is kept. Only a page refresh gives a new random pick |
 | TC17 | Press Join, then try to change a picker during "Waking the unicorns" | No pickers are available, and the choice made at Join is used |
 
 ### Keyboard, access and layout (AC09, AC10)
@@ -82,15 +82,10 @@ Story: 6 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-t
 | TC19 | Choose colour and title using only the keyboard, then join | Works the same as with the mouse |
 | TC20 | Use a screen reader on the pickers | Each option is read by name (for example "Mint"), the selected state is announced, and the preview reads "Mint unicorn, Lady Moonbeam" |
 | TC21 | Turn on reduce motion | Preview and picker animations stop, and the selection is still obvious |
-| TC22 | View the pickers in a colour-blindness simulator | **Needs decision:** are text labels on every colour required? |
+| TC22 | View the pickers in a colour-blindness simulator | Each swatch has an accessible name, the selected colour's name is shown as text and the selected swatch has a tick, so the choice is never colour-only |
 | TC23 | Open on a 375 px wide phone, with a 20-character name | No horizontal scroll and no overlap |
 | TC24 | Check light and dark mode | The selected option and the preview are readable in both |
 | TC25 | Press Enter in the name field | Joins with the current choice |
-
-### Decisions needed
-1. **Random button:** must it always give a different pair than the current one? (TC05)
-2. **Try again:** keep the same choice, or pick a new random one? (TC16)
-3. **Colour labels:** is a text label on every colour required for colour-blind players? (TC22)
 
 ## Dependencies
 - None (builds on #8, which is done)

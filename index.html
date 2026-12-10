@@ -205,6 +205,16 @@
       border: 2px solid var(--line); background: var(--bg); color: var(--text);
     }
     .quest select:focus-visible { border-color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; padding: .25rem; }
+    .quest .chip { position: relative; display: inline-block; margin: 0; cursor: pointer; }
+    .chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .chip span {
+      display: block; padding: .4rem .9rem; border-radius: 999px; font-weight: 700; font-size: .95rem;
+      border: 2px solid var(--line); background: var(--bg);
+    }
+    .chip input:checked + span { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+    .chip input:checked + span::before { content: "\2713\00a0"; }
+    .chip input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
     .join-fields .btn { margin-right: .5rem; margin-bottom: .5rem; }
     @media (max-width: 700px) {
       .join { grid-template-columns: minmax(0, 1fr); }
@@ -364,6 +374,7 @@
     }
     .seat .avatar { width: 2.4rem; height: 2.4rem; border-width: 2px; }
     .seat .who { flex: 1; min-width: 0; }
+    .seat .who .title { font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .seat .state { display: block; font-size: .85rem; color: var(--muted); }
     .seat.late { border-style: dashed; }
     .seat.late .pcard, .seat.late .avatar { opacity: .5; }
@@ -443,6 +454,7 @@
       .seat { flex: none; gap: .4rem; padding: .3rem .45rem; max-width: 11rem; }
       .seat .avatar { width: 1.8rem; height: 1.8rem; }
       .seat .who { font-size: .8rem; }
+      .seat .who .title { font-size: .7rem; }
       .seat .state { font-size: .7rem; }
       .pcard { width: 2.2rem; height: 3rem; font-size: 1rem; }
       .b-bottom { flex-direction: column; align-items: stretch; gap: .4rem; min-height: 0; padding-top: .4rem; }
@@ -538,6 +550,48 @@
         <path d="M162 26 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#f6c445"/>
         <path d="M30 60 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#5ec8e5"/>
         <path d="M178 72 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#ff7eb6"/>
+      </symbol>
+
+      <!-- Accessories, drawn in the unicorn's 200x200 space so they sit on its head and move with it -->
+      <symbol id="a-party" viewBox="0 0 200 200">
+        <path d="M78 72 L 112 58 L 78 22 Z" fill="#ff7eb6" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M86 63 L 100 62 M81 52 L 90 48" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="94" cy="50" r="2.6" fill="#5ec8e5"/><circle cx="86" cy="40" r="2.6" fill="#f6c445"/>
+        <path d="M76 73 Q 95 70 114 59" fill="none" stroke="#23302a" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="78" cy="20" r="6" fill="#f6c445" stroke="#23302a" stroke-width="3"/>
+      </symbol>
+      <symbol id="a-tophat" viewBox="0 0 200 200">
+        <g transform="rotate(-16 98 66)">
+          <rect x="80" y="30" width="36" height="36" rx="4" fill="#3a3f55" stroke="#23302a" stroke-width="3"/>
+          <ellipse cx="98" cy="30" rx="18" ry="5" fill="#555b7a" stroke="#23302a" stroke-width="3"/>
+          <rect x="80" y="52" width="36" height="9" fill="#ff7eb6" stroke="#23302a" stroke-width="3"/>
+          <ellipse cx="98" cy="66" rx="27" ry="6.5" fill="#3a3f55" stroke="#23302a" stroke-width="3"/>
+        </g>
+      </symbol>
+      <symbol id="a-crown" viewBox="0 0 200 200">
+        <g transform="rotate(-12 100 62)">
+          <path d="M82 64 L 82 40 L 92 52 L 100 36 L 108 52 L 118 40 L 118 64 Z" fill="#f6c445" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M83 58 L 117 58" stroke="#d99a1e" stroke-width="3"/>
+          <circle cx="82" cy="40" r="3.6" fill="#ff7eb6" stroke="#23302a" stroke-width="2"/>
+          <circle cx="100" cy="36" r="3.6" fill="#5ec8e5" stroke="#23302a" stroke-width="2"/>
+          <circle cx="118" cy="40" r="3.6" fill="#ff7eb6" stroke="#23302a" stroke-width="2"/>
+        </g>
+      </symbol>
+      <symbol id="a-shades" viewBox="0 0 200 200">
+        <path d="M120 88 L 94 80" fill="none" stroke="#23302a" stroke-width="4" stroke-linecap="round"/>
+        <rect x="119" y="81" width="33" height="19" rx="7" fill="#23302a" stroke="#23302a" stroke-width="3"/>
+        <path d="M125 87 L 135 87 M125 92 L 129 92" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+      </symbol>
+      <symbol id="a-flower" viewBox="0 0 200 200">
+        <path d="M96 66 C 84 70, 78 80, 80 90 C 90 88, 96 80, 96 66 Z" fill="#7ee0a6" stroke="#23302a" stroke-width="2.5" stroke-linejoin="round"/>
+        <g stroke="#23302a" stroke-width="2.5">
+          <circle cx="96" cy="50" r="8" fill="#ffffff"/>
+          <circle cx="106" cy="57" r="8" fill="#ffffff"/>
+          <circle cx="102" cy="68" r="8" fill="#ffffff"/>
+          <circle cx="90" cy="68" r="8" fill="#ffffff"/>
+          <circle cx="86" cy="57" r="8" fill="#ffffff"/>
+          <circle cx="96" cy="60" r="6.5" fill="#f6c445"/>
+        </g>
       </symbol>
 
       <!-- Starter monsters and traits, drawn in Uni's style. Traits are placed on any monster using per-monster anchors. -->
@@ -772,6 +826,7 @@
             <label for="name-input">Your name</label>
             <input id="name-input" type="text" autocomplete="off" aria-describedby="name-help name-error">
             <p id="name-help" class="hint">Up to 20 characters.</p>
+            <p id="name-error" class="form-error" role="alert"></p>
             <fieldset class="pick">
               <legend>Colour: <span id="colour-name"></span></legend>
               <div id="swatches" class="swatches"></div>
@@ -780,8 +835,11 @@
               <label for="title-select">Silly title</label>
               <select id="title-select"></select>
             </div>
+            <fieldset class="pick">
+              <legend>Accessory: <span id="acc-name"></span></legend>
+              <div id="accessories" class="chips"></div>
+            </fieldset>
             <button id="surprise-btn" class="btn btn-ghost" type="button">🎲 Surprise me</button>
-            <p id="name-error" class="form-error" role="alert"></p>
             <button class="btn btn-primary" type="submit">Join the quest</button>
           </div>
         </div>
@@ -907,8 +965,8 @@
       var ROOM_RE = /^[a-z0-9]{4,32}(-[a-z0-9]{4,32})*$/;
       var LANDING_HASHES = ['', 'top', 'how', 'main', 'features'];
       var MAX_NAME_CHARS = 20;
-      // The backend allows 32 UTF-16 units; 2 are reserved for the hidden unicorn code
-      var MAX_NAME_UNITS = 30;
+      // The backend allows 32 UTF-16 units; 3 are reserved for the hidden unicorn code (colour, title, accessory)
+      var MAX_NAME_UNITS = 29;
       var CONNECT_TIMEOUT_MS = 45000;
 
       var COLORS = [
@@ -924,6 +982,15 @@
         'Chief Cloud-Prancer', 'Sergeant Sugar', 'Wizard Whiskerless', 'The Magnificent Mane'
       ];
       var DEFAULT_UNICORN = { color: { name: 'grey', hex: '#d4d4dc' }, title: 'Mystery Unicorn' };
+      // Index 0 is "no accessory"; art for the others is the #a-<id> symbol
+      var ACCESSORIES = [
+        { name: 'No accessory', id: null, wear: '' },
+        { name: 'Party hat', id: 'party', wear: 'a party hat' },
+        { name: 'Top hat', id: 'tophat', wear: 'a top hat' },
+        { name: 'Crown', id: 'crown', wear: 'a crown' },
+        { name: 'Sunglasses', id: 'shades', wear: 'sunglasses' },
+        { name: 'Flower', id: 'flower', wear: 'a flower' }
+      ];
 
       // All battle rules live here so later Stories can add levels and tune the numbers in one place
       var GAME = {
@@ -1184,7 +1251,7 @@
         return { name: cleaned };
       }
 
-      // A random colour and title; when re-rolling, both always differ from the current ones
+      // A random colour and title; when re-rolling, both always differ from the current ones. The accessory is never re-rolled.
       function randomChoice(prev) {
         var buf = new Uint32Array(2);
         crypto.getRandomValues(buf);
@@ -1194,45 +1261,69 @@
           if (c === prev.color) c = (c + 1 + (buf[1] % (COLORS.length - 1))) % COLORS.length;
           if (t === prev.title) t = (t + 1 + (buf[0] % (TITLES.length - 1))) % TITLES.length;
         }
-        return { color: c, title: t };
+        return { color: c, title: t, accessory: prev ? prev.accessory : 0 };
       }
 
+      // Three hidden private-use characters close the name, one range each: colour 0xE000, title 0xE100, accessory 0xE200
       function encodeName(name, unicorn) {
-        return name + String.fromCharCode(0xE000 + unicorn.color) + String.fromCharCode(0xE100 + unicorn.title);
+        return name + String.fromCharCode(0xE000 + unicorn.color) + String.fromCharCode(0xE100 + unicorn.title) +
+          String.fromCharCode(0xE200 + unicorn.accessory);
       }
 
+      // Old two-character names (no accessory range) still decode; anything unreadable falls back to the grey unicorn
       function decodeName(wire) {
-        var n = wire.length;
-        if (n >= 2) {
-          var c = wire.charCodeAt(n - 2) - 0xE000;
-          var t = wire.charCodeAt(n - 1) - 0xE100;
+        var end = wire.length;
+        var accessory = 0;
+        var last = end ? wire.charCodeAt(end - 1) - 0xE200 : -1;
+        if (last >= 0 && last < 256) {
+          accessory = last < ACCESSORIES.length ? last : 0;
+          end--;
+        }
+        if (end >= 2) {
+          var c = wire.charCodeAt(end - 2) - 0xE000;
+          var t = wire.charCodeAt(end - 1) - 0xE100;
           if (c >= 0 && c < COLORS.length && t >= 0 && t < TITLES.length) {
-            return { name: wire.slice(0, n - 2), color: COLORS[c], title: TITLES[t] };
+            return { name: wire.slice(0, end - 2), color: COLORS[c], title: TITLES[t], accessory: accessory };
           }
         }
-        return { name: wire.replace(/[\uE000-\uF8FF]/g, ''), color: DEFAULT_UNICORN.color, title: DEFAULT_UNICORN.title };
+        return { name: wire.replace(/[\uE000-\uF8FF]/g, ''), color: DEFAULT_UNICORN.color, title: DEFAULT_UNICORN.title, accessory: 0 };
       }
 
       /* ---------- Unicorn drawing and the name-screen pickers ---------- */
 
-      // One drawing for every place a unicorn appears (preview, lobby, battle seats)
+      // One drawing for every place a unicorn appears (preview, lobby, battle seats); the accessory is a layer on the same head
       function unicornSvg(accessory) {
-        return svgUse('#unicorn', { viewBox: '0 0 200 200' });
+        var svg = svgUse('#unicorn', { viewBox: '0 0 200 200' });
+        var acc = ACCESSORIES[accessory];
+        if (acc && acc.id) {
+          var use = document.createElementNS(SVG_NS, 'use');
+          use.setAttribute('href', '#a-' + acc.id);
+          svg.appendChild(use);
+        }
+        return svg;
       }
 
-      function describeUnicorn(color, title) {
-        return COLORS[color].name + ' unicorn, ' + TITLES[title];
+      function describeUnicorn(color, title, accessory) {
+        var wear = ACCESSORIES[accessory] && ACCESSORIES[accessory].wear;
+        return COLORS[color].name + ' unicorn, ' + TITLES[title] + (wear ? ', wearing ' + wear : '');
+      }
+
+      // Screen-reader wording for a player in the roster or on a battle seat
+      function unicornSr(u) {
+        var wear = ACCESSORIES[u.accessory].wear;
+        return u.color.name + ' unicorn' + (wear ? ' wearing ' + wear : '') + ', ' + u.title;
       }
 
       function renderPreview() {
         var c = quest.choice;
         var avatar = $('preview-avatar');
         avatar.textContent = '';
-        avatar.appendChild(unicornSvg());
+        avatar.appendChild(unicornSvg(c.accessory));
         avatar.style.setProperty('--c', COLORS[c.color].hex);
         $('preview-title').textContent = TITLES[c.title];
         $('colour-name').textContent = COLORS[c.color].name;
-        $('preview-sr').textContent = 'Your unicorn: ' + describeUnicorn(c.color, c.title);
+        $('acc-name').textContent = ACCESSORIES[c.accessory].name;
+        $('preview-sr').textContent = 'Your unicorn: ' + describeUnicorn(c.color, c.title, c.accessory);
       }
 
       function renderPreviewName() {
@@ -1245,6 +1336,8 @@
         var radio = document.querySelector('#swatches input[value="' + c.color + '"]');
         if (radio) radio.checked = true;
         $('title-select').value = String(c.title);
+        var chip = document.querySelector('#accessories input[value="' + c.accessory + '"]');
+        if (chip) chip.checked = true;
         renderPreview();
         renderPreviewName();
       }
@@ -1272,6 +1365,19 @@
           option.value = String(i);
           option.textContent = title;
           $('title-select').appendChild(option);
+        });
+        ACCESSORIES.forEach(function (acc, i) {
+          var label = document.createElement('label');
+          label.className = 'chip';
+          var input = document.createElement('input');
+          input.type = 'radio';
+          input.name = 'accessory';
+          input.value = String(i);
+          var text = document.createElement('span');
+          text.textContent = acc.name;
+          label.appendChild(input);
+          label.appendChild(text);
+          $('accessories').appendChild(label);
         });
       }
 
@@ -1433,13 +1539,13 @@
             '<span class="avatar" aria-hidden="true"></span>' +
             '<span class="who"><span class="name"></span><span class="badge" hidden>Host</span><span class="title"></span>' +
             '<span class="sr-only"></span></span>';
-          li.querySelector('.avatar').appendChild(unicornSvg());
+          li.querySelector('.avatar').appendChild(unicornSvg(u.accessory));
           li.style.setProperty('--c', u.color.hex);
           var label = u.label + (isMe ? ' (you)' : '');
           li.querySelector('.name').textContent = label;
           li.querySelector('.badge').hidden = !isHost;
           li.querySelector('.title').textContent = u.title;
-          li.querySelector('.sr-only').textContent = ', ' + u.color.name + ' unicorn' + (isHost ? ', host' : '');
+          li.querySelector('.sr-only').textContent = ', ' + unicornSr(u) + (isHost ? ', host' : '');
           list.appendChild(li);
         });
       }
@@ -1787,8 +1893,10 @@
         li.innerHTML =
           '<span class="pcard" aria-hidden="true"><span class="inner"><span class="back"></span><span class="front"></span></span></span>' +
           '<span class="avatar" aria-hidden="true"></span>' +
-          '<span class="who"><span class="name"></span><span class="badge" hidden>Host</span><span class="sr-only card-sr"></span><span class="state"></span></span>';
-        li.querySelector('.avatar').appendChild(unicornSvg());
+          '<span class="who"><span class="name"></span><span class="badge" hidden>Host</span><span class="sr-only unicorn-sr"></span><span class="sr-only card-sr"></span><span class="title"></span><span class="state"></span></span>';
+        li.querySelector('.avatar').appendChild(unicornSvg(u.accessory));
+        li.querySelector('.title').textContent = u.title;
+        li.querySelector('.unicorn-sr').textContent = ', ' + unicornSr(u);
         li.querySelector('.name').textContent = u.label + (u.id === q.myId ? ' (you)' : '');
         li.querySelector('.badge').hidden = u.id !== q.state.hostId;
         li.querySelector('.state').textContent = opts.state;
@@ -2136,6 +2244,7 @@
         if (result.error) {
           $('name-error').textContent = result.error;
           $('name-input').setAttribute('aria-invalid', 'true');
+          $('name-input').focus();
           return;
         }
         $('name-error').textContent = '';
@@ -2154,6 +2263,12 @@
       $('title-select').addEventListener('change', function () {
         if (!quest || !quest.choice) return;
         quest.choice.title = +$('title-select').value;
+        renderPreview();
+      });
+
+      $('accessories').addEventListener('change', function (e) {
+        if (!quest || !quest.choice || e.target.name !== 'accessory') return;
+        quest.choice.accessory = +e.target.value;
         renderPreview();
       });
 
