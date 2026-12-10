@@ -21,6 +21,7 @@
   - `grilling/` — structured decision stress-testing workflow.
   - `create-pull-request/` — preparing and opening review-ready pull requests.
   - `ticket-test-cases/` — deriving test cases for a Ticket and adding them to it.
+  - `implement-ticket/` — delivering a Ticket end to end, from fetching it to subagent code review and opening the PR.
 - `.backlog/` — local backlog configuration and ticket working files used by backlog workflows.
 - `transcripts/` — transcript processing flow:
   - `in/` input files
@@ -34,6 +35,7 @@
 - Use **`grilling`** when the user asks to challenge, pressure-test, or rigorously question a plan or decision.
 - Use **`create-pull-request`** whenever the user asks to create/open/raise a PR or pull request.
 - Use **`ticket-test-cases`** whenever the user wants test cases, a test plan, or edge cases for a Ticket.
+- Use **`implement-ticket`** whenever the user wants to implement, build, or pick up a Ticket.
 - Keep skill usage aligned with each skill’s `SKILL.md`; avoid bypassing those workflows with ad-hoc behavior.
 
 ## Branching and Pushing
