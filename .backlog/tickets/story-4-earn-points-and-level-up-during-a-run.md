@@ -1,6 +1,6 @@
 # Earn points and level up during a run
 
-Issue: #11 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/11
+Story: 4 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/11
 
 **As the** Planning Poker Player
 

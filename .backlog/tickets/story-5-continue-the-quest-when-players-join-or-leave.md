@@ -1,6 +1,6 @@
 # Continue the quest when players join or leave
 
-Issue: #12 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/12
+Story: 5 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/12
 
 **As the** Planning Poker Player
 

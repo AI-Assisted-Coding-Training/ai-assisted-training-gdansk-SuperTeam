@@ -1,6 +1,6 @@
 # Add dungeon rooms as the team progresses
 
-Issue: #22 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/22
+Story: 10 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/22
 
 **As the** Planning Poker Player
 
