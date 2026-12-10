@@ -53,8 +53,8 @@ Story: 7 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-t
 |---|---|---|
 | TC01 | Open the name screen | An accessory picker sits with the colour and title pickers, and "No accessory" is selected |
 | TC02 | Join without touching the accessory picker | No accessory shows on the unicorn anywhere |
-| TC03 | Select each accessory in turn, then "No accessory" | The preview shows each one, and "No accessory" removes it |
-| TC04 | Press the random button from #18 | **Needs decision:** does random also choose an accessory? |
+| TC03 | Select each accessory in turn, then "No accessory" | There are five accessories (party hat, top hat, crown, sunglasses, flower). The preview shows each one, and "No accessory" removes it |
+| TC04 | Press the random button from #18 | Colour and title change, and the chosen accessory stays as it was |
 
 ### Everyone sees it (AC04, AC05, AC06, AC07)
 | # | Test | Expected |
@@ -71,7 +71,7 @@ Story: 7 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-t
 | TC10 | Choose an accessory, then enter a 20-character Polish name | Accepted, and the encoded name is within 32 UTF-16 units |
 | TC11 | Enter the longest emoji name that fits, then one emoji more | The first is accepted, the second is rejected with a clear message |
 | TC12 | Script every accessory × colour × title with the maximum name | The encoded name never exceeds 32 units |
-| TC13 | Change the accessory while typing a name near the limit | **Needs decision:** does the limit change with the choice, or stay a fixed value? |
+| TC13 | Change the accessory while typing a name near the limit | The limit is fixed and doesn't change with the choice: 20 characters and 29 UTF-16 units (about 14 emoji), because the hidden code is always 3 units |
 | TC14 | Inspect the WebSocket `name` | Hidden code at a fixed position, never shown on screen, and no extra data per player |
 | TC15 | A player joins with an old 2-unit code (colour and title only) | The right colour and title show with no accessory, and the title isn't read as the colour |
 | TC16 | A name with no code, then one with an out-of-range accessory | The default unicorn shows, then the right colour and title with no accessory. No crash |
@@ -84,11 +84,6 @@ Story: 7 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-t
 | TC19 | Choose colour, title and accessory using only the keyboard | Works with visible focus |
 | TC20 | Use a screen reader on the picker and the roster | Options are named, and the roster reads like "Mint unicorn wearing a top hat" |
 | TC21 | Open on a 375 px phone | The three pickers fit with no horizontal scroll |
-
-### Decisions needed
-1. **Accessory set:** how many accessories, and which ones? (TC03, TC06)
-2. **Random button:** does it include the accessory? (TC04)
-3. **Name limit:** fixed, or dependent on whether an accessory is chosen? (TC13)
 
 ## Dependencies
 - Blocked by #18
