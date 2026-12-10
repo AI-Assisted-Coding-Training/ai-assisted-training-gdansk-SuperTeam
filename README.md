@@ -26,7 +26,7 @@ Preflight check: Copilot Chat must reply to `Hello`.
 
 | Path | Contents |
 |---|---|
-| `index.html` | The application (the landing page with the Uni unicorn mascot, plus the Planning Poker Quest lobby and monster battle) |
+| `index.html` | The application (the landing page with the Uni unicorn mascot, plus the Planning Poker Quest lobby and a full run of monster battles to the boss) |
 | `docs/` | Project documentation, including the [API contract](docs/api-contract.md) |
 | `.agents/skills/` | Agent skills |
 | `AGENTS.md` | Instructions for AI agents working in this repository |
