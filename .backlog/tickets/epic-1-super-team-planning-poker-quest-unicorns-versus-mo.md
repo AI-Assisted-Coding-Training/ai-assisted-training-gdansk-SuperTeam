@@ -31,7 +31,7 @@ There are already many Planning Poker tools, so we want ours to stand out with a
 - Players vote secretly with Fibonacci cards 1, 2, 3, 5, 8, 13 and 21
 - Cards are revealed automatically once everyone has voted, and the host can reveal manually if someone is not responding
 - After each reveal, the correct answer is shown with a breakdown of how its traits added up
-- Each monster lasts one round: it is defeated if the team deals enough damage, otherwise it escapes and hits the team for its remaining health
+- Each monster stays until the team defeats it: damage carries over between rounds, regular monsters never hurt the team, and only the boss hits back for its remaining health each round it survives
 - Team damage is the sum of the players' levels, reduced by how far each vote missed the correct answer
 - The boss stays until it is defeated or the team falls, showing a new mix of traits every round
 - The team shares one health bar that grows with the number of players; the team loses when it reaches zero
