@@ -1,6 +1,6 @@
 # Polish the battle screen layout and cards
 
-Issue: #21 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/21
+Story: #21 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/21
 
 **As the** Planning Poker Player
 

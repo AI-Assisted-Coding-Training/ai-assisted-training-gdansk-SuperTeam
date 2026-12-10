@@ -1,6 +1,6 @@
 # [Super Team] Planning Poker Quest: unicorns versus monsters
 
-Issue: #7 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/7
+Epic: #7 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/7
 
 **As the** Planning Poker Player
 

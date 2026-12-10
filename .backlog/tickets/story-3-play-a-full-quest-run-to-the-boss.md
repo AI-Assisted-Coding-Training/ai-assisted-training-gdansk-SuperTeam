@@ -1,6 +1,6 @@
 # Play a full quest run to the boss
 
-Issue: #10 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/10
+Story: #10 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/10
 
 **As the** Planning Poker Player
 

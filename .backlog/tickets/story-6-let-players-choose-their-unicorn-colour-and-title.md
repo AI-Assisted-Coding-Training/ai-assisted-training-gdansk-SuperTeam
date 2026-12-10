@@ -1,6 +1,6 @@
 # Let players choose their unicorn colour and title
 
-Issue: #18 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/18
+Story: #18 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/18
 
 **As the** Planning Poker Player
 

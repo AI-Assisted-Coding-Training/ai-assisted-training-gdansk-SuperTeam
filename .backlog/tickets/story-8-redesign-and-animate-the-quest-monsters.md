@@ -1,6 +1,6 @@
 # Redesign and animate the quest monsters
 
-Issue: #20 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/20
+Story: #20 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/20
 
 **As the** Planning Poker Player
 
