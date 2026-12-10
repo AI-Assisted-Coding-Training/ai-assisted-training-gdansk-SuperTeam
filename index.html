@@ -486,6 +486,35 @@
     .seat.late { border-style: dashed; }
     .seat.late .pcard, .seat.late .avatar { opacity: .5; }
     .seat.exact { border-color: var(--accent); }
+    .seat .lvl { display: block; font-size: .78rem; font-weight: 800; color: var(--muted); }
+    .seat .avatar { position: relative; }
+    .seat .stars { position: absolute; inset: 0; pointer-events: none; }
+    .seat .stars i {
+      position: absolute; left: 50%; top: 50%; margin: -.5em 0 0 -.4em; font-style: normal; color: #f6c445;
+      text-shadow: 0 0 2px #23302a; opacity: 0; animation: star .9s ease-out forwards;
+    }
+    @keyframes star { 20% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.4) rotate(90deg); } }
+    .seat .lvl-pop {
+      position: absolute; left: 50%; top: -.2rem; transform: translateX(-50%); padding: .05rem .4rem; border-radius: 999px;
+      background: #f6c445; color: #23302a; font-size: .7rem; font-weight: 900; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 1;
+    }
+    .seat.levelup .lvl { color: var(--accent); }
+    .seat.levelup .avatar { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), 0 0 0 3px #f6c445; }
+    .seat.levelup .avatar svg { animation: levelup .7s var(--ease); }
+    .seat.levelup .lvl-pop { animation: lvlpop 1.8s var(--ease) forwards; }
+    @keyframes levelup { 40% { transform: translateY(-8px) scale(1.25) rotate(-8deg); } }
+    @keyframes lvlpop { 15% { opacity: 1; transform: translate(-50%, -4px) scale(1.15); } 80% { opacity: 1; transform: translate(-50%, -6px); } to { opacity: 0; transform: translate(-50%, -10px); } }
+    .score-title { margin: .5rem 0 .2rem; font-size: 1rem; }
+    .scoreboard {
+      list-style: none; margin: 0 auto; padding: 0 .2rem; max-width: 26rem; max-height: 9rem; overflow-y: auto; text-align: left;
+    }
+    .score-row { display: flex; align-items: center; gap: .5rem; padding: .15rem .3rem; border-left: 4px solid var(--c); margin-bottom: .2rem; }
+    .score-row.me { font-weight: 800; }
+    .score-row .rank { flex: none; min-width: 2rem; font-weight: 900; }
+    .score-row .score-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .score-row .score-stats { flex: none; color: var(--muted); font-weight: 700; font-size: .9rem; }
+    .score-started { margin-bottom: 1rem; }
+    .score-started .scoreboard { margin: 0; max-height: 14rem; }
     .pcard { position: relative; flex: none; width: 3rem; height: 4.2rem; perspective: 500px; font-size: 1.35rem; }
     .pcard .inner {
       position: absolute; inset: 0; transform-style: preserve-3d;
@@ -563,6 +592,8 @@
       .seat .who { font-size: .8rem; }
       .seat .who .title { font-size: .7rem; }
       .seat .state { font-size: .7rem; }
+      .seat .lvl { font-size: .68rem; }
+      .scoreboard { max-height: 6rem; font-size: .85rem; }
       .pcard { width: 2.2rem; height: 3rem; font-size: 1rem; }
       .b-bottom { flex-direction: column; align-items: stretch; gap: .4rem; min-height: 0; padding-top: .4rem; }
       .play { gap: .3rem; }
@@ -983,6 +1014,10 @@
       <h1 id="started-title" tabindex="-1">The quest has begun! 🦄</h1>
       <p id="started-sub" class="sub">Your unicorns are ready. The first monster is warming up.</p>
       <ul id="roster-started" class="roster" aria-label="Unicorns on the quest"></ul>
+      <div id="score-started" class="score-started" hidden>
+        <h2 id="score-started-title" class="score-title">Scoreboard</h2>
+        <ol id="scoreboard-started" class="scoreboard" aria-labelledby="score-started-title" tabindex="0"></ol>
+      </div>
       <button id="started-again" class="btn btn-primary" type="button" hidden>Play again</button>
     </section>
 
@@ -1007,6 +1042,8 @@
         <div id="end" class="end" hidden>
           <p id="end-title" class="end-title"></p>
           <p id="end-sub" class="end-sub"></p>
+          <h2 id="score-title" class="score-title">Scoreboard</h2>
+          <ol id="scoreboard" class="scoreboard" aria-labelledby="score-title" tabindex="0"></ol>
         </div>
         <div id="foe" class="foe">
           <svg viewBox="0 0 200 200" role="img" aria-labelledby="foe-label">
@@ -1111,13 +1148,23 @@
         { name: 'Flower', id: 'flower', wear: 'a flower' }
       ];
 
-      // All battle rules live here so later Stories can add levels and tune the numbers in one place
+      // All battle rules live here so the numbers can be tuned in one place
       var GAME = {
         deck: ['1', '2', '3', '5', '8', '13', '21'],
-        playerLevel: 1,
-        missPenaltyPerStep: 0.5,
         countdownSeconds: 3,
-        codeVersion: 'v2',
+        codeVersion: 'v3',
+        // Points per reveal, and levels: level 2 needs firstLevelAt points and each later level needs extraPerLevel more than the one before
+        progress: {
+          exactPoints: 3,
+          oneOffPoints: 1,
+          firstLevelAt: 3,
+          extraPerLevel: 2,
+          // Each card step a vote misses by takes this share of the player's level off their damage
+          missShare: 0.5,
+          maxPoints: 99999
+        },
+        // More hearts than this and each heart stands for several health points
+        maxHearts: 40,
         monsters: {
           gnome: { name: 'Gnome', base: 1, hint: 'Tiny', anchors: { hat: [62, 2, 76], club: [128, 102, 56], armour: [70, 118, 60], eyes: [80, 34, 40], sack: [8, 112, 54] } },
           ogre: { name: 'Ogre', base: 3, hint: 'Big', anchors: { hat: [66, -6, 68], club: [148, 86, 62], armour: [62, 104, 76], eyes: [80, 34, 40], sack: [-4, 98, 60] } },
@@ -1209,27 +1256,58 @@
         return total <= 8 ? 1 : total <= 13 ? 2 : 3;
       }
 
-      function tierForLevel(level) { return Math.min(3, Math.max(1, level)); }
+      function tierForLevel(level) { return Math.min(3, Math.max(1, Math.floor(level) || 1)); }
 
       function isBossStep(step) { return step >= GAME.run.regularMonsters; }
 
-      // The monster for a step of a run; boss rounds each show a fresh mix of traits
-      function encounterFor(room, run, step) {
+      // The monster for a step of a run, picked from those suited to the team's tier; boss rounds each show a fresh mix of traits
+      function encounterFor(room, run, step, tier) {
         if (isBossStep(step)) {
           var mixes = seededShuffle(GAME.run.bossMixes, hashText(room + '#' + run + '#boss'));
           return { monster: GAME.run.bossMonster, traits: mixes[(step - GAME.run.regularMonsters) % mixes.length], boss: true };
         }
-        var maxTier = tierForLevel(GAME.playerLevel);
-        var pool = [];
-        GAME.encounters.forEach(function (enc, i) { if (tierOf(enc) <= maxTier) pool.push(i); });
-        var order = spreadOut(seededShuffle(pool, hashText(room + '#' + run)));
-        // Consecutive runs never repeat the same order
-        if (run > 0) {
-          var n = Math.min(GAME.run.regularMonsters, pool.length);
-          var prev = spreadOut(seededShuffle(pool, hashText(room + '#' + (run - 1))));
-          if (order.slice(0, n).join() === prev.slice(0, n).join()) { order.push(order.shift()); order = spreadOut(order); }
+        var plan = runPlan(room, run, '');
+        // Consecutive runs never repeat the same monsters
+        if (run > 0 && planPicks(plan, 1).join() === planPicks(runPlan(room, run - 1, ''), 1).join()) plan = runPlan(room, run, '#b');
+        return GAME.encounters[pickForStep(plan, step % GAME.run.regularMonsters, tierForLevel(tier))];
+      }
+
+      // Shares every tier's encounters out between the regular steps, so each step has its own monsters and a change of tier mid-run never brings one back.
+      // Dealing them out grouped by kind gives every step a mix of kinds, so the same kind needn't appear twice in a row.
+      function runPlan(room, run, salt) {
+        var seed = room + '#' + run + salt;
+        var order = spreadOut(seededShuffle(GAME.encounters.map(function (e, i) { return i; }), hashText(seed)));
+        var kinds = seededShuffle(Object.keys(GAME.monsters), hashText(seed + '#kinds'));
+        var dealt = order.slice().sort(function (a, b) {
+          var ea = GAME.encounters[a], eb = GAME.encounters[b];
+          return tierOf(ea) - tierOf(eb) || kinds.indexOf(ea.monster) - kinds.indexOf(eb.monster) || order.indexOf(a) - order.indexOf(b);
+        });
+        var rank = {};
+        var slot = {};
+        dealt.forEach(function (i) {
+          var t = tierOf(GAME.encounters[i]);
+          rank[t] = (rank[t] || 0) + 1;
+          slot[i] = (rank[t] - 1 + hashText(seed + '#t' + t)) % GAME.run.regularMonsters;
+        });
+        return { order: order, slot: slot };
+      }
+
+      // The step's first encounter the tier allows, avoiding the same kind of monster as the step before where possible
+      function pickForStep(plan, step, maxTier) {
+        var mine = plan.order.filter(function (i) { return plan.slot[i] === step; });
+        var fit = mine.filter(function (i) { return tierOf(GAME.encounters[i]) <= maxTier; });
+        if (!fit.length) fit = mine;
+        var before = step > 0 ? GAME.encounters[pickForStep(plan, step - 1, maxTier)].monster : null;
+        for (var k = 0; k < fit.length; k++) {
+          if (GAME.encounters[fit[k]].monster !== before) return fit[k];
         }
-        return GAME.encounters[order[step % order.length]];
+        return fit[0];
+      }
+
+      function planPicks(plan, maxTier) {
+        var picks = [];
+        for (var s = 0; s < GAME.run.regularMonsters; s++) picks.push(pickForStep(plan, s, maxTier));
+        return picks;
       }
 
       // Reorders encounter indexes so the same kind of monster never shows up twice in a row, where the pool allows
@@ -1265,61 +1343,97 @@
         return { parts: parts, count: count, total: each * count };
       }
 
-      function healthFor(players) {
-        return Math.max(1, Math.ceil(players * GAME.run.monsterHealthPerPlayer));
+      // Health grows with team size and the team's average level so every monster stays beatable
+      function healthFor(players, avgLevel) {
+        return Math.max(1, Math.ceil(players * GAME.run.monsterHealthPerPlayer * (avgLevel || 1)));
       }
 
-      function monsterHealth(players, boss) {
-        return boss ? Math.max(1, Math.ceil(players * GAME.run.bossHealthPerPlayer)) : healthFor(players);
+      function monsterHealth(players, boss, avgLevel) {
+        var lvl = avgLevel || 1;
+        return boss ? Math.max(1, Math.ceil(players * GAME.run.bossHealthPerPlayer * lvl)) : healthFor(players, lvl);
       }
 
       function teamHealthFor(players) {
         return Math.max(1, Math.ceil(players * GAME.run.teamHealthPerPlayer));
       }
 
-      function scoreVote(card, answer) {
+      // Level 1 at 0 points; the gap to each next level grows by extraPerLevel
+      function levelFor(points) {
+        var p = GAME.progress;
+        var level = 1, gap = p.firstLevelAt, need = p.firstLevelAt;
+        while (points >= need) {
+          level++;
+          gap += p.extraPerLevel;
+          need += gap;
+        }
+        return level;
+      }
+
+      function pointsFor(steps) {
+        if (steps === 0) return GAME.progress.exactPoints;
+        if (steps === 1) return GAME.progress.oneOffPoints;
+        return 0;
+      }
+
+      function scoreVote(card, answer, level) {
         var idx = GAME.deck.indexOf(card);
         if (idx < 0) return { steps: null, share: 0 };
         var steps = Math.abs(idx - GAME.deck.indexOf(String(answer)));
-        return { steps: steps, share: Math.max(0, GAME.playerLevel - GAME.missPenaltyPerStep * steps) };
+        return { steps: steps, share: level * Math.max(0, 1 - GAME.progress.missShare * steps) };
       }
 
-      // The referee (host) votes "<card>~<code>"; everyone else votes just "<card>"
+      // Votes are "<card>.<points>", plus "~<code>" from the referee (host); points are the voter's own total before this reveal
       function splitVote(value) {
         if (typeof value !== 'string') return null;
         var i = value.indexOf('~');
-        return { card: (i < 0 ? value : value.slice(0, i)).trim(), code: i < 0 ? '' : value.slice(i + 1) };
+        var head = i < 0 ? value : value.slice(0, i);
+        var m = /^(.*)\.(\d{1,5})$/.exec(head);
+        return {
+          card: (m ? m[1] : head).trim(),
+          points: m ? Math.min(+m[2], GAME.progress.maxPoints) : null,
+          code: i < 0 ? '' : value.slice(i + 1)
+        };
       }
 
       // Team health is stored in half points because an escaping monster can leave half a point
-      function makeCode(run, step, monsterMax, teamMax, teamHp) {
-        return GAME.codeVersion + '.' + run + '.' + step + '.' + monsterMax + '.' + teamMax + '.' + Math.round(teamHp * 2);
+      function makeCode(run, step, tier, monsterMax, teamMax, teamHp) {
+        return GAME.codeVersion + '.' + run + '.' + step + '.' + tier + '.' + monsterMax + '.' + teamMax + '.' + Math.round(teamHp * 2);
       }
 
       function parseCode(code) {
-        var m = /^v2\.(\d{1,2})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(code || '');
+        var m = /^v3\.(\d{1,2})\.(\d{1,3})\.([1-3])\.(\d{1,5})\.(\d{1,3})\.(\d{1,3})$/.exec(code || '');
         if (!m) return null;
-        var c = { run: +m[1], step: +m[2], monsterMax: +m[3], teamMax: +m[4], teamHp: +m[5] / 2 };
-        if (c.step > 999 || c.monsterMax < 1 || c.monsterMax > monsterHealth(MAX_ROOM_USERS, true)) return null;
+        var c = { run: +m[1], step: +m[2], tier: +m[3], monsterMax: +m[4], teamMax: +m[5], teamHp: +m[6] / 2 };
+        if (c.monsterMax < 1) return null;
         if (c.teamMax < 1 || c.teamMax > teamHealthFor(MAX_ROOM_USERS) || c.teamHp <= 0 || c.teamHp > c.teamMax) return null;
         return c;
       }
 
-      function scoreRound(state, room) {
+      // stats holds the points this tab remembers; a vote's own points win, since they come from the voter
+      function scoreRound(state, room, stats) {
         var votes = state.votes || {};
         var host = splitVote(votes[state.hostId]);
         var code = host && parseCode(host.code);
         if (!code) return { error: true };
-        var enc = encounterFor(room, code.run, code.step);
+        var enc = encounterFor(room, code.run, code.step, code.tier);
         var sum = encounterParts(enc);
         var damage = 0;
         var players = {};
+        var levelSum = 0, voters = 0;
         state.users.forEach(function (u) {
           var v = splitVote(votes[u.id]);
           var card = v && v.card ? v.card : null;
-          var s = card ? scoreVote(card, sum.total) : { steps: null, share: 0 };
+          var before = v && v.points !== null ? v.points : (stats && stats[u.id]) || 0;
+          var level = levelFor(before);
+          var s = card ? scoreVote(card, sum.total, level) : { steps: null, share: 0 };
+          var earned = pointsFor(s.steps);
+          var after = Math.min(GAME.progress.maxPoints, before + earned);
           damage += s.share;
-          players[u.id] = { card: card, steps: s.steps, share: s.share };
+          if (v && v.points !== null) { levelSum += levelFor(after); voters++; }
+          players[u.id] = {
+            card: card, steps: s.steps, share: s.share, earned: earned,
+            before: before, levelBefore: level, points: after, level: levelFor(after)
+          };
         });
         var hp = code.monsterMax;
         var defeated = damage >= hp;
@@ -1332,7 +1446,11 @@
           maxHealth: hp, hp: hp, teamMax: code.teamMax, teamHp: code.teamHp, teamAfter: teamAfter,
           answer: sum.total, parts: sum.parts, count: sum.count, players: players, damage: damage, remaining: remaining,
           defeated: defeated, outcome: outcome,
-          next: outcome === 'next' ? { run: code.run, step: code.step + 1, teamMax: code.teamMax, teamHp: teamAfter } : null
+          next: outcome === 'next' ? {
+            run: code.run, step: code.step + 1, teamMax: code.teamMax, teamHp: teamAfter,
+            // Only points carried in this reveal's votes, so every tab that saw it sizes the next monster the same way
+            avgLevel: voters ? levelSum / voters : 1
+          } : null
         };
       }
 
@@ -1557,7 +1675,7 @@
           showError('That quest link doesn\u2019t look right. Check it with whoever sent it, or start a new quest.', goLanding);
         } else if (!quest || quest.room !== code) {
           leaveQuest();
-          quest = { room: code, choice: randomChoice() };
+          quest = { room: code, choice: randomChoice(), stats: {} };
           $('name-input').value = '';
           $('name-error').textContent = '';
           syncPicker();
@@ -1592,6 +1710,7 @@
         q.countdown = false;
         q.timers = [];
         q.votedSeen = {};
+        q.stats = {};
         show('connecting');
 
         var url = BACKEND + '?room=' + encodeURIComponent(q.room) + '&name=' + encodeURIComponent(q.wireName);
@@ -1865,11 +1984,28 @@
         }
       }
 
-      // Draws maxHealth hearts with the already-lost ones broken (and a cracked one for a lost half point)
+      // How much health one heart stands for, so a big monster still fits on screen
+      function heartUnit(maxHealth) {
+        return Math.max(1, Math.ceil(maxHealth / GAME.maxHearts));
+      }
+
+      // Half hearts lost for a given amount of damage; only an untouched monster shows no damage and only a beaten one shows none left
+      function lostHalves(maxHealth, left) {
+        var unit = heartUnit(maxHealth);
+        var total = Math.ceil(maxHealth / unit) * 2;
+        var lost = Math.round((maxHealth - left) / unit * 2);
+        if (left <= 0) return total;
+        lost = Math.min(lost, total - 1);
+        if (left < maxHealth) lost = Math.max(lost, 1);
+        return Math.max(0, Math.min(total, lost));
+      }
+
+      // Draws the hearts with the already-lost ones broken (and a cracked one for a lost half)
       function drawHearts(maxHealth, hp) {
         var box = $('hearts');
         box.textContent = '';
-        for (var i = 0; i < maxHealth; i++) {
+        var count = Math.ceil(maxHealth / heartUnit(maxHealth));
+        for (var i = 0; i < count; i++) {
           var h = document.createElement('span');
           h.className = 'heart';
           h.appendChild(svgUse('#heart', { viewBox: '0 0 32 30', class: 'slot' }));
@@ -1878,8 +2014,8 @@
           box.appendChild(h);
         }
         var hearts = Array.prototype.slice.call(box.children).reverse();
-        var lostHalves = Math.round((maxHealth - hp) * 2);
-        for (var k = 1; k <= lostHalves; k++) {
+        var lost = lostHalves(maxHealth, hp);
+        for (var k = 1; k <= lost; k++) {
           var heart = hearts[Math.ceil(k / 2) - 1];
           heart.classList.add(k % 2 ? 'crack' : 'gone');
         }
@@ -1942,13 +2078,16 @@
         q.roundIds = {};
         users.forEach(function (u) { q.roundIds[u.id] = true; });
         var step = next ? next.step : 0;
+        // Every run starts everyone at level 1 with no points
+        if (step === 0) q.stats = {};
+        var avg = next && next.avgLevel ? next.avgLevel : 1;
         var teamMax = next ? next.teamMax : teamHealthFor(users.length);
         q.round = {
-          run: next ? next.run : 0, step: step, enc: null,
-          maxHealth: monsterHealth(users.length, isBossStep(step)),
+          run: next ? next.run : 0, step: step, enc: null, tier: tierForLevel(Math.floor(avg)),
+          maxHealth: monsterHealth(users.length, isBossStep(step), avg),
           teamMax: teamMax, teamHp: next ? next.teamHp : teamMax
         };
-        q.round.enc = encounterFor(q.room, q.round.run, step);
+        q.round.enc = encounterFor(q.room, q.round.run, step, q.round.tier);
         q.next = null;
         q.end = null;
         q.result = null;
@@ -1988,12 +2127,14 @@
 
       function refereeCode(q) {
         var r = q.round;
-        return makeCode(r.run, r.step, r.maxHealth, r.teamMax, r.teamHp);
+        return makeCode(r.run, r.step, r.tier, r.maxHealth, r.teamMax, r.teamHp);
       }
+
+      function myPoints(q) { return (q.stats && q.stats[q.myId]) || 0; }
 
       function sendVote(q) {
         if (q.myCard == null) return;
-        var value = q.myCard + (isHost(q) ? '~' + refereeCode(q) : '');
+        var value = q.myCard + '.' + myPoints(q) + (isHost(q) ? '~' + refereeCode(q) : '');
         if (value === q.lastSent) return;
         q.lastSent = value;
         send(q, { type: 'vote', value: value });
@@ -2014,7 +2155,7 @@
       function refereeReveal(q) {
         if (q.phase !== 'voting' || q.transitioning || q.state.revealed || !isHost(q)) return;
         q.revealAsked = true;
-        var value = (q.myCard || '') + '~' + refereeCode(q);
+        var value = (q.myCard || '') + '.' + myPoints(q) + '~' + refereeCode(q);
         if (value !== q.lastSent) {
           q.lastSent = value;
           send(q, { type: 'vote', value: value });
@@ -2053,15 +2194,47 @@
         $('vote-status').textContent = done + ' of ' + counted.length + ' voted';
       }
 
+      function statsLabel(points) {
+        return 'Lv ' + levelFor(points) + ' \u00b7 ' + points + (points === 1 ? ' pt' : ' pts');
+      }
+
+      function statsText(points) {
+        return 'level ' + levelFor(points) + ', ' + points + (points === 1 ? ' point' : ' points');
+      }
+
+      function setSeatStats(li, points) {
+        li.querySelector('.lvl').textContent = statsLabel(points);
+        li.querySelector('.lvl-sr').textContent = ', ' + statsText(points) + ', ';
+      }
+
+      // A short star burst and "Level up!" pop on the unicorn; the text change alone shows it when motion is reduced
+      function levelUp(li) {
+        li.classList.remove('levelup');
+        void li.offsetWidth;
+        li.classList.add('levelup');
+        if (reduceMotion.matches) return;
+        var box = li.querySelector('.stars');
+        box.textContent = '';
+        for (var i = 0; i < 6; i++) {
+          var s = document.createElement('i');
+          s.textContent = '\u2726';
+          var angle = (Math.PI * 2 * i) / 6;
+          s.style.setProperty('--x', Math.round(Math.cos(angle) * 26) + 'px');
+          s.style.setProperty('--y', Math.round(Math.sin(angle) * 26) + 'px');
+          box.appendChild(s);
+        }
+      }
+
       function seatFor(q, u, opts) {
         var li = document.createElement('li');
         li.className = 'seat' + (opts.cls ? ' ' + opts.cls : '');
         li.style.setProperty('--c', u.color.hex);
         li.innerHTML =
           '<span class="pcard" aria-hidden="true"><span class="inner"><span class="back"></span><span class="front"></span></span></span>' +
-          '<span class="avatar" aria-hidden="true"></span>' +
-          '<span class="who"><span class="name"></span><span class="badge" hidden>Host</span><span class="sr-only unicorn-sr"></span><span class="sr-only card-sr"></span><span class="title"></span><span class="state"></span></span>';
-        li.querySelector('.avatar').appendChild(unicornSvg(u.accessory));
+          '<span class="avatar" aria-hidden="true"><span class="stars"></span><span class="lvl-pop">Level up!</span></span>' +
+          '<span class="who"><span class="name"></span><span class="badge" hidden>Host</span><span class="sr-only unicorn-sr"></span><span class="sr-only lvl-sr"></span>' +
+          '<span class="lvl" aria-hidden="true"></span><span class="sr-only card-sr"></span><span class="title"></span><span class="state"></span></span>';
+        li.querySelector('.avatar').insertBefore(unicornSvg(u.accessory), li.querySelector('.stars'));
         li.querySelector('.title').textContent = u.title;
         li.querySelector('.unicorn-sr').textContent = ', ' + unicornSr(u);
         li.querySelector('.name').textContent = u.label + (u.id === q.myId ? ' (you)' : '');
@@ -2069,6 +2242,7 @@
         li.querySelector('.state').textContent = opts.state;
         li.querySelector('.front').textContent = opts.card || '';
         if (opts.cardText) li.querySelector('.card-sr').textContent = ', ' + opts.cardText + ', ';
+        setSeatStats(li, opts.points || 0);
         return li;
       }
 
@@ -2083,7 +2257,7 @@
           var cls = late ? 'late' : voted[u.id] ? 'voted' + (q.votedSeen[u.id] ? '' : ' just') : '';
           if (voted[u.id]) q.votedSeen[u.id] = true;
           table.appendChild(seatFor(q, u, {
-            cls: cls,
+            cls: cls, points: q.stats[u.id] || 0,
             state: late ? 'Joined mid-round' : voted[u.id] ? 'Voted \u2713' : 'Thinking\u2026'
           }));
         });
@@ -2099,15 +2273,16 @@
 
       function stepsLabel(p) {
         if (!p.card) return 'No vote';
-        if (p.steps === null) return 'Not a card \u00b7 +0';
-        if (p.steps === 0) return 'Exact! +' + formatNum(p.share);
-        return p.steps + ' off \u00b7 +' + formatNum(p.share);
+        var pts = ' \u00b7 +' + p.earned + (p.earned === 1 ? ' pt' : ' pts');
+        if (p.steps === null) return 'Not a card' + pts;
+        if (p.steps === 0) return 'Exact!' + pts;
+        return p.steps + ' off' + pts;
       }
 
       function enterResult(q, users) {
         q.phase = 'result';
         clearBattleTimers(q);
-        var res = scoreRound(q.state, q.room);
+        var res = scoreRound(q.state, q.room, q.stats);
         var hadFocus = $('play').contains(document.activeElement);
         $('play').hidden = true;
         $('deck').querySelectorAll('button').forEach(function (b) { b.disabled = true; });
@@ -2132,11 +2307,18 @@
         q.result = res;
         q.next = res.next;
         q.end = res.outcome === 'next' ? null : { kind: res.outcome, run: res.run };
+        res.levelUps = [];
+        users.forEach(function (u) {
+          var p = res.players[u.id];
+          if (!p) return;
+          q.stats[u.id] = p.points;
+          if (p.level > p.levelBefore) res.levelUps.push({ id: u.id, label: u.label, level: p.level });
+        });
         var name = foeName(res.enc);
         $('battle-title').textContent = 'Cards on the table!';
 
         var flipTime = drawRevealedTable(q, users, res);
-        later(q, function () { showAnswer(res); }, flipTime);
+        later(q, function () { showAnswer(q, res); }, flipTime);
         var hitEnd = breakHearts(q, res, flipTime + 900);
         later(q, function () { showOutcome(q, res, name); }, hitEnd + 400);
       }
@@ -2145,6 +2327,7 @@
         var table = $('table');
         table.textContent = '';
         var seats = [];
+        q.seats = {};
         users.forEach(function (u) {
           var v = splitVote((q.state.votes || {})[u.id]);
           var p = res ? res.players[u.id] : { card: v && v.card ? v.card : null };
@@ -2153,10 +2336,11 @@
           var state = late && !p.card ? 'Joined mid-round' : res ? stepsLabel(p) : (p.card ? 'Voted ' + shown : 'No vote');
           var li = seatFor(q, u, {
             cls: (p.card ? 'voted' : '') + (late ? ' late' : '') + (res && p.steps === 0 ? ' exact' : ''),
-            state: state, card: shown,
+            state: state, card: shown, points: res ? p.before : q.stats[u.id] || 0,
             cardText: p.card ? (shown === '?' ? 'card not in the deck' : 'card ' + shown) : ''
           });
           seats.push(li);
+          q.seats[u.id] = li;
           table.appendChild(li);
         });
         // All cards flip together (AC06)
@@ -2164,12 +2348,19 @@
         return 750;
       }
 
-      function showAnswer(res) {
+      function showAnswer(q, res) {
         $('answer-card').textContent = res.answer;
         var sum = res.parts.map(function (p) { return p.name + ' ' + p.value; }).join(' + ');
         $('breakdown').textContent = (res.count > 1 ? res.count + ' \u00d7 (' + sum + ')' : sum) + ' = ' + res.answer;
         $('damage-line').textContent = 'Team damage: ' + formatNum(res.damage) + ' of ' + formatNum(res.hp);
         $('result').hidden = false;
+        // Points and levels update on every unicorn together, and everyone who levelled up gets their own burst
+        Object.keys(q.seats || {}).forEach(function (id) {
+          var p = res.players[id];
+          if (!p) return;
+          setSeatStats(q.seats[id], p.points);
+          if (p.level > p.levelBefore) levelUp(q.seats[id]);
+        });
       }
 
       function shatter(heart) {
@@ -2194,19 +2385,21 @@
         foe.classList.add('hurt');
       }
 
-      // Works in half points: a half point cracks a heart, the next half shatters it; returns when the last hit lands
+      // Works in half hearts: a half cracks a heart, the next half shatters it; returns when the last hit lands
       function breakHearts(q, res, start) {
         var hearts = Array.prototype.slice.call($('hearts').children).reverse();
-        var from = Math.round((res.maxHealth - res.hp) * 2);
-        var to = Math.round((res.maxHealth - res.remaining) * 2);
+        var unit = heartUnit(res.maxHealth);
+        var from = lostHalves(res.maxHealth, res.hp);
+        var to = lostHalves(res.maxHealth, res.remaining);
         var gap = 320, t = start;
         var step = function (k) {
           var heart = hearts[Math.ceil(k / 2) - 1];
           if (!heart) return;
+          var left = k === to ? res.remaining : Math.max(res.remaining, res.maxHealth - k / 2 * unit);
           later(q, function () {
             if (k % 2) heart.classList.add('crack'); else shatter(heart);
             hit(q);
-            setHealthText(res.maxHealth - k / 2, res.maxHealth);
+            setHealthText(left, res.maxHealth);
           }, t);
           t += gap;
         };
@@ -2246,6 +2439,20 @@
         var announcement = 'The correct answer was ' + res.answer + '. The team dealt ' + formatNum(res.damage) + ' damage. ' + teamLine +
           ' Team health ' + formatNum(res.teamAfter) + ' of ' + res.teamMax + '.';
         q.outcomeShown = true;
+        var mine = res.players[q.myId];
+        if (mine && mine.card) {
+          announcement += ' You earned ' + mine.earned + (mine.earned === 1 ? ' point' : ' points') + ' and now have ' + mine.points + '.';
+        }
+        var ups = res.levelUps || [];
+        var others = ups.filter(function (l) { return l.id !== q.myId; });
+        if (ups.length > others.length) {
+          announcement += ' You reached level ' + mine.level + '.';
+        }
+        if (others.length > 3) {
+          announcement += ' ' + others.length + ' other players levelled up.';
+        } else if (others.length) {
+          announcement += ' ' + others.map(function (l) { return l.label + ' reached level ' + l.level + '.'; }).join(' ');
+        }
         if (res.outcome === 'win') {
           showEnd(q, 'win');
           announcement += ' Quest complete! You beat the ' + name + '.';
@@ -2277,6 +2484,40 @@
           $('foe-label').textContent = 'A gnome cheering';
           foe.className = 'foe cheer';
         }
+        renderScoreboard($('scoreboard'), q, describeUsers(q));
+      }
+
+      // Everyone still in the room, most points first; equal points share a rank
+      function renderScoreboard(list, q, users) {
+        list.textContent = '';
+        var rows = users.map(function (u) {
+          return { u: u, points: q.stats[u.id] || 0 };
+        }).sort(function (a, b) {
+          return b.points - a.points || a.u.label.localeCompare(b.u.label);
+        });
+        rows.forEach(function (r, i) {
+          var rank = i + 1;
+          while (rank > 1 && rows[rank - 2].points === r.points) rank--;
+          var tied = rows.some(function (o) { return o !== r && o.points === r.points; });
+          var li = document.createElement('li');
+          li.className = 'score-row' + (r.u.id === q.myId ? ' me' : '');
+          li.style.setProperty('--c', r.u.color.hex);
+          var rk = document.createElement('span');
+          rk.className = 'rank';
+          rk.textContent = rank + (tied ? '=' : '');
+          var nm = document.createElement('span');
+          nm.className = 'score-name';
+          nm.textContent = r.u.label + (r.u.id === q.myId ? ' (you)' : '');
+          var st = document.createElement('span');
+          st.className = 'score-stats';
+          st.textContent = statsLabel(r.points);
+          var sr = document.createElement('span');
+          sr.className = 'sr-only';
+          sr.textContent = (tied ? 'Joint ' : '') + 'rank ' + rank + ': ' + r.u.label + (r.u.id === q.myId ? ' (you)' : '') + ', ' + statsText(r.points);
+          [rk, nm, st].forEach(function (el) { el.setAttribute('aria-hidden', 'true'); li.appendChild(el); });
+          li.appendChild(sr);
+          list.appendChild(li);
+        });
       }
 
       // After a result: the host brings the next monster, or on an end screen starts a new run
@@ -2289,6 +2530,7 @@
         $('attack-wait').hidden = !more || host;
         $('again-btn').hidden = more || !host;
         $('again-wait').hidden = more || host;
+        if (q.end && q.end.kind !== 'error') renderScoreboard($('scoreboard'), q, describeUsers(q));
       }
 
       function confetti() {
@@ -2313,8 +2555,8 @@
         if (q.next && q.currentStep) {
           $('started-sub').textContent = 'A battle is under way. You\u2019ll join in from the next monster.';
           q.round = {
-            run: q.currentStep.run, step: q.currentStep.step, enc: encounterFor(q.room, q.currentStep.run, q.currentStep.step),
-            maxHealth: monsterHealth(users.length, isBossStep(q.currentStep.step)),
+            run: q.currentStep.run, step: q.currentStep.step, enc: q.currentStep.enc,
+            maxHealth: q.currentStep.maxHealth,
             teamMax: q.currentStep.teamMax, teamHp: q.currentStep.teamHp
           };
           enterBattle(q, q.round.enc);
@@ -2336,6 +2578,9 @@
         }
         $('started-again').hidden = !!q.next || !host;
         renderRoster($('roster-started'), users, q, fresh);
+        var ended = !!q.end && q.end.kind !== 'error';
+        $('score-started').hidden = !ended;
+        if (ended) renderScoreboard($('scoreboard-started'), q, users);
         // If everyone who fought has left, this tab is host and must keep the fight going
         if (q.next && host && !q.attackAsked) {
           q.attackAsked = true;
@@ -2353,15 +2598,16 @@
           if (!q.phase && s.votes && Object.keys(s.votes).length) {
             q.phase = 'watching';
             // Remember how the round ended so this tab can join the next monster, or see the end of the run
-            var seen = scoreRound(s, q.room);
+            var seen = scoreRound(s, q.room, q.stats);
             q.next = null;
             q.end = null;
             if (seen.error) q.end = { kind: 'error', run: 0 };
             else {
               q.currentStep = {
-                run: seen.run, step: seen.step,
+                run: seen.run, step: seen.step, enc: seen.enc, maxHealth: seen.maxHealth,
                 teamMax: seen.teamMax, teamHp: seen.teamAfter
               };
+              Object.keys(seen.players).forEach(function (id) { q.stats[id] = seen.players[id].points; });
               if (seen.outcome === 'next') q.next = seen.next;
               else q.end = { kind: seen.outcome, run: seen.run };
             }
@@ -2373,6 +2619,7 @@
           if ($('v-started').hidden) {
             $('started-sub').textContent = 'Your unicorns are ready. The first monster is warming up.';
             $('started-again').hidden = true;
+            $('score-started').hidden = true;
             show('started');
           }
           renderRoster($('roster-started'), users, q, fresh);
