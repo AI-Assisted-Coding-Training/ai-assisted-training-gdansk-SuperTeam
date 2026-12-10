@@ -187,23 +187,37 @@
     .center { text-align: center; }
     .big-emoji { font-size: 3rem; margin: 0; }
 
-    /* Battle */
-    .panel.battle { max-width: 64rem; }
+    /* Battle: a full-screen game layout that never scrolls the page */
+    body.in-battle { overflow: hidden; }
+    body.in-battle > header, body.in-battle > footer { display: none; }
+    body.in-battle .quest { width: 100%; padding: 0; }
+    /* Fits one screen; only if the screen is too small to fit (e.g. high zoom) does the battle itself scroll */
+    .battle {
+      height: 100vh; height: 100dvh; max-width: 84rem; margin-inline: auto; overflow-y: auto;
+      padding: .75rem clamp(.75rem, 2vw, 1.5rem) 0;
+      display: grid; gap: .6rem 1.5rem;
+      grid-template-columns: minmax(0, 1.25fr) minmax(17rem, .75fr);
+      grid-template-rows: auto minmax(9rem, 1fr) auto;
+      grid-template-areas: "head head" "foe side" "bottom bottom";
+    }
+    @media not (prefers-color-scheme: dark) { .battle { --accent: #35705a; } }
+    .b-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1rem; }
+    .quest .battle h1 { font-size: clamp(1.35rem, 3vw, 2.2rem); margin: 0; }
+    .battle .sub { margin: 0; }
     .battle.shake { animation: shake .4s; }
     @keyframes shake {
       20% { transform: translate(-6px, 2px) rotate(-.4deg); } 40% { transform: translate(5px, -3px) rotate(.4deg); }
       60% { transform: translate(-4px, 1px); } 80% { transform: translate(3px, -1px); }
     }
-    .arena { display: grid; grid-template-columns: 1.1fr .9fr; gap: 1.5rem; align-items: start; }
-    .foe-wrap { margin: 0; text-align: center; overflow: hidden; padding-top: .5rem; }
-    .foe { position: relative; width: min(260px, 75%); margin-inline: auto; animation: float 4s ease-in-out infinite; }
-    .foe svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .foe-wrap { grid-area: foe; min-height: 0; margin: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .foe { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; animation: float 4s ease-in-out infinite; }
+    .foe svg { display: block; width: 100%; height: 100%; overflow: visible; }
     .foe.hurt svg { animation: hurt .35s; }
     @keyframes hurt { 30% { transform: translateX(-8px) rotate(-6deg); filter: brightness(1.6) saturate(.4); } 70% { transform: translateX(6px) rotate(4deg); } }
     .foe .poof, .foe .taunt { position: absolute; opacity: 0; pointer-events: none; }
     .foe .poof { inset: 0; display: grid; place-items: center; font-size: 5rem; }
     .foe .taunt {
-      top: 0; right: -.5rem; padding: .3rem .7rem; border-radius: 1rem; background: var(--surface);
+      top: 4%; right: 12%; padding: .3rem .7rem; border-radius: 1rem; background: var(--surface);
       border: 2px solid var(--text); font-weight: 800; font-size: .9rem; white-space: nowrap;
     }
     .foe.defeated svg { opacity: .35; filter: grayscale(1); transform: rotate(80deg) scale(.7); animation: ko 1.2s var(--ease) forwards; }
@@ -214,22 +228,14 @@
     }
     .foe.defeated .poof { opacity: 1; animation: boom .9s .45s both; }
     @keyframes boom { 0% { transform: scale(.2); opacity: 0; } 40% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-    .foe.escaped svg { opacity: .45; transform: translateX(55%) rotate(8deg); animation: dash 1.8s forwards; }
-    @keyframes dash {
-      0% { opacity: 1; transform: none; } 20% { transform: translateX(-14px) scaleX(.92); opacity: 1; }
-      50% { transform: translateX(170%) rotate(8deg); opacity: 0; }
-      100% { transform: translateX(55%) rotate(8deg); opacity: .45; }
+    .foe.standing svg { animation: flex-up 1s var(--ease); }
+    @keyframes flex-up {
+      0% { transform: none; } 30% { transform: scale(.92, 1.08) translateY(-6px); }
+      55% { transform: scale(1.08, .94); } 80% { transform: scale(.98, 1.02); } 100% { transform: none; }
     }
-    .foe.escaped .taunt { opacity: 1; animation: pop .5s 1.4s var(--ease) both; }
-    .traits { list-style: none; padding: 0; margin: .75rem 0 .5rem; display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
-    .traits li, .rule-list li {
-      display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .65rem .2rem .3rem;
-      border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-weight: 700; font-size: .9rem;
-    }
-    .traits svg, .rule-list svg { width: 1.7rem; height: 1.7rem; flex: none; }
-    .traits .none { padding-left: .65rem; color: var(--muted); }
-    .health { display: flex; align-items: center; justify-content: center; gap: .5rem; flex-wrap: wrap; }
-    .hearts { display: inline-flex; flex-wrap: wrap; gap: .15rem; justify-content: center; max-width: 18rem; }
+    .foe.standing .taunt { opacity: 1; animation: pop .5s .5s var(--ease) both; }
+    .health { flex: none; display: flex; align-items: center; justify-content: center; gap: .5rem; flex-wrap: wrap; padding-block: .4rem; }
+    .hearts { display: inline-flex; flex-wrap: wrap; gap: .15rem; justify-content: center; max-width: 24rem; }
     .health-num { font-weight: 800; color: #b8264d; }
     @media (prefers-color-scheme: dark) { .health-num { color: #ff8aa8; } }
     .heart { position: relative; width: 1.6rem; height: 1.5rem; display: inline-block; }
@@ -241,7 +247,7 @@
     .heart.crack { animation: quake .35s; }
     .heart.crack .r { fill: #c9c4d6; transform: translate(2px, 2px) rotate(10deg); transition: transform .3s var(--ease), fill .3s; }
     @keyframes quake { 25% { transform: rotate(-12deg); } 75% { transform: rotate(10deg); } }
-    .heart.broken .half { opacity: 0; }
+    .heart.broken .half, .heart.gone .half { opacity: 0; }
     .heart.broken .l { animation: fall-l .8s ease-in; }
     .heart.broken .r { animation: fall-r .8s ease-in; }
     @keyframes fall-l {
@@ -257,18 +263,35 @@
       background: #ff4f7b; opacity: 0; animation: shard .7s ease-out;
     }
     @keyframes shard { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(220deg); } }
-    .rules { background: var(--bg); border: 1px dashed var(--line); border-radius: 1rem; padding: 1rem 1.1rem; }
-    .rules h2 { margin-top: 0; }
-    .rules .hint { min-height: 0; }
+    .b-side { grid-area: side; min-height: 0; display: flex; flex-direction: column; gap: .6rem; }
+    .rules { flex: 0 1 auto; min-height: 0; overflow: auto; background: var(--surface); border: 1px dashed var(--line); border-radius: 1rem; padding: .75rem .9rem; }
+    .rules h2 { margin: 0; font-size: 1.1rem; }
+    .rules .hint { display: none; }
     .rule-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
-    .rule-list li { border-radius: .7rem; background: var(--surface); justify-content: space-between; }
-    .rule-list li span { flex: 1; }
-    .rule-list li b { font-size: 1rem; }
-    .rule-list li.here { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-    .rule-list li.split { margin-top: .4rem; }
-    .deck { display: flex; flex-wrap: wrap; gap: .6rem; padding-top: .9rem; }
+    .rule-list li {
+      display: flex; align-items: center; gap: .55rem; padding: .3rem .55rem;
+      border-radius: .7rem; background: var(--bg); border: 1px solid var(--line);
+    }
+    .rule-list svg { width: 2.1rem; height: 2.1rem; flex: none; }
+    .rule-list li > span { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .rule-list b { line-height: 1.2; }
+    .rule-hint {
+      flex: none; padding: .05rem .55rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--line);
+      color: var(--accent); font-weight: 800; font-size: .85rem; white-space: nowrap;
+    }
+    .rule-list .rule-none { color: var(--muted); font-size: .9rem; }
+    .b-table { flex: 1 0 5rem; min-height: 5rem; min-width: 0; display: flex; flex-direction: column; }
+    .b-table h2 { font-size: 1rem; margin: 0 0 .4rem; }
+    .b-bottom {
+      grid-area: bottom; min-width: 0; display: flex; align-items: center; gap: 1rem 1.5rem; min-height: 9rem;
+      padding: .6rem 0 max(.75rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+    }
+    .play { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; }
+    .play-side { flex: 1 1 12rem; }
+    .play-side .hint { margin: 0 0 .4rem; min-height: 0; }
+    .deck { display: flex; gap: .6rem; padding-top: 1rem; }
     .deck button {
-      font: inherit; font-weight: 800; font-size: 1.4rem; width: 3.6rem; height: 5rem; border-radius: .7rem;
+      flex: none; font: inherit; font-weight: 800; font-size: 2rem; width: 4.8rem; height: 6.6rem; border-radius: .9rem;
       border: 3px solid var(--text); background: var(--surface); color: var(--text); cursor: pointer;
       box-shadow: 0 4px 0 rgba(var(--shadow), .25);
       transition: transform var(--ease), box-shadow var(--ease), background var(--ease);
@@ -280,22 +303,21 @@
     }
     @keyframes pick { 0% { transform: translateY(0) scale(.9); } 60% { transform: translateY(-18px) scale(1.1) rotate(4deg); } }
     .deck button:disabled { opacity: .45; cursor: not-allowed; }
-    #reveal-btn { margin-top: .25rem; }
     .table {
-      list-style: none; margin: 0; padding: 0;
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: .6rem;
+      position: relative; flex: 1; min-height: 0; overflow: auto; list-style: none; margin: 0; padding: 2px; align-content: start;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr)); gap: .5rem;
     }
     .seat {
-      display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem;
-      border: 1px solid var(--line); border-radius: .9rem; background: var(--bg);
+      position: relative; display: flex; align-items: center; gap: .6rem; padding: .45rem .6rem;
+      border: 1px solid var(--line); border-radius: .9rem; background: var(--surface);
     }
     .seat .avatar { width: 2.4rem; height: 2.4rem; border-width: 2px; }
-    .seat .who { flex: 1; }
+    .seat .who { flex: 1; min-width: 0; }
     .seat .state { display: block; font-size: .85rem; color: var(--muted); }
     .seat.late { border-style: dashed; }
     .seat.late .pcard, .seat.late .avatar { opacity: .5; }
     .seat.exact { border-color: var(--accent); }
-    .pcard { position: relative; flex: none; width: 2.4rem; height: 3.3rem; perspective: 500px; }
+    .pcard { position: relative; flex: none; width: 3rem; height: 4.2rem; perspective: 500px; font-size: 1.35rem; }
     .pcard .inner {
       position: absolute; inset: 0; transform-style: preserve-3d;
       transition: transform .6s cubic-bezier(.3, 1.6, .5, 1) var(--d, 0s);
@@ -312,22 +334,25 @@
     .seat.just .pcard { animation: drop .45s var(--ease); }
     @keyframes drop { 0% { transform: translateY(-18px) rotate(-12deg); opacity: 0; } }
     .result {
-      margin: 1.5rem 0 .5rem; padding: 1rem 1.25rem; border: 2px dashed var(--accent); border-radius: 1rem;
+      flex: 1; display: flex; align-items: center; gap: 1rem; min-width: 0;
+      padding: .6rem 1rem; border: 2px dashed var(--accent); border-radius: 1rem;
       animation: pop .45s var(--ease) both;
     }
-    .result h2 { margin: 0 0 .25rem; }
-    .answer { display: flex; gap: 1rem; align-items: center; }
+    .result h2 { margin: 0; font-size: 1rem; color: var(--muted); }
+    .result-text { min-width: 0; }
     .answer-card {
-      flex: none; display: grid; place-items: center; width: 4.2rem; height: 5.8rem; border-radius: .8rem;
-      border: 3px solid var(--text); background: var(--accent); color: var(--accent-ink); font-size: 2rem; font-weight: 900;
+      flex: none; display: grid; place-items: center; width: 4.8rem; height: 6.6rem; border-radius: .9rem;
+      border: 3px solid var(--text); background: var(--accent); color: var(--accent-ink); font-size: 2.3rem; font-weight: 900;
       animation: flip-in .6s var(--ease) both;
     }
     @keyframes flip-in { from { transform: rotateY(90deg) scale(.6); } }
     .breakdown { margin: 0; font-weight: 700; }
-    .damage-line { margin: .25rem 0 0; color: var(--muted); }
-    .outcome { font-size: clamp(1.2rem, 3vw, 1.6rem); font-weight: 900; margin: .75rem 0 0; }
+    .damage-line { margin: .1rem 0 0; color: var(--muted); }
+    .outcome { font-size: clamp(1.1rem, 2.6vw, 1.5rem); font-weight: 900; margin: .2rem 0 0; line-height: 1.25; }
     .outcome:empty { display: none; }
     .outcome.win { color: var(--accent); animation: pop .5s var(--ease) both; }
+    .again { flex: 0 1 15rem; text-align: center; animation: pop .45s var(--ease) both; }
+    .again .hint { margin: 0; min-height: 0; font-size: .9rem; }
     .countdown { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 20; }
     .countdown span {
       font-size: clamp(6rem, 22vw, 11rem); font-weight: 900; color: var(--accent);
@@ -340,10 +365,61 @@
       animation: confetti 2.6s cubic-bezier(.2, .6, .4, 1) forwards;
     }
     @keyframes confetti { to { transform: translate(var(--x), 110vh) rotate(var(--r)); } }
-    @media (max-width: 700px) {
-      .arena { grid-template-columns: 1fr; }
-      .deck button { width: 3rem; height: 4.2rem; font-size: 1.2rem; }
-      .answer-card { width: 3.4rem; height: 4.8rem; font-size: 1.6rem; }
+    /* Phones and narrow windows: monster beside the rule card, players in a strip, cards along the bottom */
+    @media (max-width: 760px) {
+      .battle {
+        grid-template-columns: minmax(0, 1fr); gap: .4rem;
+        grid-template-rows: auto minmax(9rem, 1fr) auto auto auto;
+        grid-template-areas: "head" "foe" "rules" "table" "bottom";
+        padding-top: .5rem;
+      }
+      .b-side { display: contents; }
+      .rules { grid-area: rules; min-width: 0; padding: .4rem .5rem; overflow: visible; }
+      .b-table { grid-area: table; min-height: 0; flex: none; }
+      .quest .battle h1 { font-size: 1.25rem; }
+      .battle .sub { font-size: .8rem; }
+      .health { padding-block: .2rem; gap: .3rem; }
+      .heart { width: 1.1rem; height: 1rem; }
+      .health-num { font-size: .85rem; }
+      .rules h2 { font-size: .85rem; margin-bottom: .3rem; }
+      .rule-list { display: flex; flex-wrap: wrap; gap: .3rem; }
+      .rule-list li { padding: .15rem .35rem; gap: .3rem; }
+      .rule-list svg { width: 1.4rem; height: 1.4rem; }
+      .rule-list b { font-size: .8rem; }
+      .rule-hint { font-size: .72rem; padding: 0 .4rem; }
+      .b-table h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+      .table { display: flex; overflow-x: auto; overflow-y: hidden; padding-bottom: .2rem; }
+      .seat { flex: none; gap: .4rem; padding: .3rem .45rem; max-width: 11rem; }
+      .seat .avatar { width: 1.8rem; height: 1.8rem; }
+      .seat .who { font-size: .8rem; }
+      .seat .state { font-size: .7rem; }
+      .pcard { width: 2.2rem; height: 3rem; font-size: 1rem; }
+      .b-bottom { flex-direction: column; align-items: stretch; gap: .4rem; min-height: 0; padding-top: .4rem; }
+      .play { gap: .3rem; }
+      .deck { gap: .35rem; padding-top: .6rem; width: 100%; justify-content: space-between; }
+      .deck button {
+        width: calc((100vw - 1.5rem - 6 * .35rem) / 7); max-width: 3.8rem;
+        height: auto; aspect-ratio: 5 / 7; font-size: 1.3rem; border-width: 2px; border-radius: .6rem;
+      }
+      .play-side { display: flex; align-items: center; gap: .5rem; flex: 1 1 100%; }
+      .play-side .hint { flex: 1; margin: 0; font-size: .78rem; }
+      .play-side .btn { padding: .45rem .8rem; }
+      .result { padding: .4rem .6rem; gap: .6rem; }
+      .answer-card { width: 3rem; height: 4.2rem; font-size: 1.5rem; }
+      .breakdown, .damage-line { font-size: .78rem; }
+      .outcome { font-size: 1.05rem; }
+      .again { flex: none; display: flex; align-items: center; gap: .6rem; text-align: left; }
+      .again .btn { flex: none; padding: .55rem 1rem; }
+      .again .hint { margin: 0; font-size: .72rem; }
+    }
+    /* Short screens such as laptops at high zoom or small phones */
+    @media (max-height: 680px) {
+      .battle .sub { display: none; }
+      .b-bottom { min-height: 0; }
+    }
+    @media (max-height: 680px) and (min-width: 761px) {
+      .deck button { width: 3.8rem; height: 5.2rem; font-size: 1.6rem; }
+      .answer-card { width: 3.8rem; height: 5.2rem; font-size: 1.9rem; }
     }
 
     @media (max-width: 800px) {
@@ -658,57 +734,64 @@
       <h1 id="started-title" tabindex="-1">The quest has begun! 🦄</h1>
       <p id="started-sub" class="sub">Your unicorns are ready. The first monster is warming up.</p>
       <ul id="roster-started" class="roster" aria-label="Unicorns on the quest"></ul>
+      <button id="started-again" class="btn btn-primary" type="button" hidden>Play again</button>
     </section>
 
-    <section id="v-battle" class="panel battle" aria-labelledby="battle-title" hidden>
-      <h1 id="battle-title" tabindex="-1">A wild monster appears!</h1>
-      <p id="battle-sub" class="sub">Judge its traits with the rule card, then pick your card in secret.</p>
-      <div id="arena" class="arena">
-        <figure class="foe-wrap">
-          <div id="foe" class="foe">
-            <svg viewBox="0 0 200 200" role="img" aria-labelledby="foe-label">
-              <title id="foe-label"></title>
-              <g id="foe-back"></g>
-              <use id="foe-body" href="#m-gnome"/>
-              <g id="foe-front"></g>
-            </svg>
-            <span class="poof" aria-hidden="true">💥</span>
-            <span class="taunt" aria-hidden="true">Ha ha, too slow! 💨</span>
-          </div>
-          <figcaption>
-            <ul id="foe-traits" class="traits" aria-label="Visible traits"></ul>
-            <div class="health">
-              <span id="health-text" class="sr-only"></span>
-              <span id="hearts" class="hearts" aria-hidden="true"></span>
-              <span id="health-num" class="health-num" aria-hidden="true"></span>
-            </div>
-          </figcaption>
-        </figure>
+    <section id="v-battle" class="battle" aria-labelledby="battle-title" hidden>
+      <div class="b-head">
+        <h1 id="battle-title" tabindex="-1">A wild monster appears!</h1>
+      </div>
+      <figure id="arena" class="foe-wrap">
+        <div id="foe" class="foe">
+          <svg viewBox="0 0 200 200" role="img" aria-labelledby="foe-label">
+            <title id="foe-label"></title>
+            <g id="foe-back"></g>
+            <use id="foe-body" href="#m-gnome"/>
+            <g id="foe-front"></g>
+          </svg>
+          <span class="poof" aria-hidden="true">💥</span>
+          <span class="taunt" aria-hidden="true">Is that all? 💪</span>
+        </div>
+        <figcaption class="health">
+          <span id="health-text" class="sr-only"></span>
+          <span id="hearts" class="hearts" aria-hidden="true"></span>
+          <span id="health-num" class="health-num" aria-hidden="true"></span>
+        </figcaption>
+      </figure>
+      <div class="b-side">
         <aside class="rules" aria-labelledby="rules-title">
-          <h2 id="rules-title">📜 Rule card</h2>
-          <p class="hint">Start with the monster's base value and add every trait it shows. That total is its correct estimate.</p>
+          <h2 id="rules-title">How tough is it to beat?</h2>
           <ul id="rules" class="rule-list"></ul>
         </aside>
+        <div class="b-table">
+          <h2 id="table-title">Unicorns</h2>
+          <ul id="table" class="table" aria-labelledby="table-title" tabindex="0"></ul>
+        </div>
       </div>
-      <div id="result" class="result" hidden>
-        <div class="answer">
+      <div class="b-bottom">
+        <div id="play" class="play">
+          <h2 id="deck-title" class="sr-only">Pick your card</h2>
+          <div id="deck" class="deck" role="group" aria-labelledby="deck-title"></div>
+          <div class="play-side">
+            <p id="vote-status" class="hint"></p>
+            <button id="reveal-btn" class="btn btn-ghost" type="button" hidden>Reveal now</button>
+          </div>
+        </div>
+        <div id="result" class="result" hidden>
           <span id="answer-card" class="answer-card"></span>
-          <div>
+          <div class="result-text">
             <h2>Correct answer</h2>
             <p id="breakdown" class="breakdown"></p>
             <p id="damage-line" class="damage-line"></p>
+            <p id="outcome" class="outcome"></p>
           </div>
         </div>
-        <p id="outcome" class="outcome"></p>
+        <div id="again" class="again" hidden>
+          <button id="attack-btn" class="btn btn-primary" type="button" hidden>⚔️ Attack again</button>
+          <p id="attack-wait" class="hint" hidden>Waiting for the host to attack again…</p>
+          <button id="again-btn" class="btn btn-primary" type="button">Play again</button>
+        </div>
       </div>
-      <div id="play">
-        <h2 id="deck-title">Pick your card</h2>
-        <div id="deck" class="deck" role="group" aria-labelledby="deck-title"></div>
-        <p id="vote-status" class="hint"></p>
-        <button id="reveal-btn" class="btn btn-ghost" type="button" hidden>Reveal now</button>
-      </div>
-      <h2 id="table-title">Unicorns at the table</h2>
-      <ul id="table" class="table" aria-labelledby="table-title"></ul>
     </section>
     <div id="countdown" class="countdown" aria-hidden="true" hidden></div>
     <div id="confetti" class="confetti" aria-hidden="true"></div>
@@ -763,16 +846,17 @@
         countdownSeconds: 3,
         codeVersion: 'v1',
         monsters: {
-          gnome: { name: 'Gnome', base: 1, anchors: { hat: [62, 2, 76], club: [128, 102, 56], armour: [70, 118, 60], eyes: [80, 34, 40], sack: [8, 112, 54] } },
-          ogre: { name: 'Ogre', base: 3, anchors: { hat: [66, -6, 68], club: [148, 86, 62], armour: [62, 104, 76], eyes: [80, 34, 40], sack: [-4, 98, 60] } },
-          troll: { name: 'Troll', base: 5, anchors: { hat: [64, -24, 72], club: [124, 106, 58], armour: [70, 116, 60], eyes: [80, 28, 40], sack: [14, 114, 54] } }
+          gnome: { name: 'Gnome', base: 1, hint: 'Tiny', anchors: { hat: [62, 2, 76], club: [128, 102, 56], armour: [70, 118, 60], eyes: [80, 34, 40], sack: [8, 112, 54] } },
+          ogre: { name: 'Ogre', base: 3, hint: 'Big', anchors: { hat: [66, -6, 68], club: [148, 86, 62], armour: [62, 104, 76], eyes: [80, 34, 40], sack: [-4, 98, 60] } },
+          troll: { name: 'Troll', base: 5, hint: 'Huge', anchors: { hat: [64, -24, 72], club: [124, 106, 58], armour: [70, 116, 60], eyes: [80, 28, 40], sack: [14, 114, 54] } }
         },
+        // Hints describe size in words only; the numbers are revealed in the breakdown so players estimate rather than add up
         traits: {
-          hat: { name: 'Pointy hat', value: 1 },
-          club: { name: 'Spiked club', value: 2 },
-          armour: { name: 'Iron armour', value: 3 },
-          eyes: { name: 'Extra eyes', value: 5 },
-          sack: { name: 'Loot sack', value: 8, behind: true }
+          hat: { name: 'Pointy hat', value: 1, hint: '+ A bit' },
+          club: { name: 'Spiked club', value: 2, hint: '+ Some' },
+          armour: { name: 'Iron armour', value: 3, hint: '+ More' },
+          eyes: { name: 'Extra eyes', value: 5, hint: '+ A lot' },
+          sack: { name: 'Loot sack', value: 8, hint: '+ Loads', behind: true }
         },
         // Every encounter adds up to a card in the deck
         encounters: [
@@ -827,16 +911,18 @@
         return { card: (i < 0 ? value : value.slice(0, i)).trim(), code: i < 0 ? '' : value.slice(i + 1) };
       }
 
-      function makeCode(encounter, health) {
-        return GAME.codeVersion + '.' + encounter + '.' + health;
+      // hp is stored in half points so a monster can carry over half a heart between rounds
+      function makeCode(encounter, maxHealth, hp) {
+        return GAME.codeVersion + '.' + encounter + '.' + maxHealth + '.' + Math.round(hp * 2);
       }
 
       function parseCode(code) {
-        var m = /^v1\.(\d{1,2})\.(\d{1,3})$/.exec(code || '');
+        var m = /^v1\.(\d{1,2})\.(\d{1,3})\.(\d{1,3})$/.exec(code || '');
         if (!m) return null;
-        var encounter = +m[1], health = +m[2];
-        if (encounter >= GAME.encounters.length || health < 1 || health > healthFor(MAX_ROOM_USERS)) return null;
-        return { encounter: encounter, health: health };
+        var encounter = +m[1], maxHealth = +m[2], hp = +m[3] / 2;
+        if (encounter >= GAME.encounters.length || maxHealth < 1 || maxHealth > healthFor(MAX_ROOM_USERS)) return null;
+        if (hp <= 0 || hp > maxHealth) return null;
+        return { encounter: encounter, maxHealth: maxHealth, hp: hp };
       }
 
       function scoreRound(state) {
@@ -856,8 +942,8 @@
           players[u.id] = { card: card, steps: s.steps, share: s.share };
         });
         return {
-          encounter: code.encounter, health: code.health, answer: sum.total, parts: sum.parts,
-          players: players, damage: damage, defeated: damage >= code.health
+          encounter: code.encounter, maxHealth: code.maxHealth, hp: code.hp, answer: sum.total, parts: sum.parts,
+          players: players, damage: damage, remaining: Math.max(0, code.hp - damage), defeated: damage >= code.hp
         };
       }
 
@@ -924,6 +1010,8 @@
         landing.hidden = inQuest;
         questEl.hidden = !inQuest;
         document.body.classList.toggle('in-quest', inQuest);
+        document.body.classList.toggle('in-battle', view === 'battle');
+        if (view === 'battle') window.scrollTo(0, 0);
         views.forEach(function (v) { $('v-' + v).hidden = v !== view; });
         document.title = inQuest
           ? 'Planning Poker Quest – unicorns versus monsters'
@@ -1186,48 +1274,38 @@
         $('foe-label').textContent = m.name + (names.length ? ' with ' + names.join(', ') : ' with no traits');
         $('foe').className = 'foe';
 
-        var list = $('foe-traits');
-        list.textContent = '';
-        if (!enc.traits.length) {
-          var none = document.createElement('li');
-          none.className = 'none';
-          none.textContent = 'No traits, just a plain ' + m.name.toLowerCase();
-          list.appendChild(none);
-        }
-        enc.traits.forEach(function (t) {
-          var li = document.createElement('li');
-          li.appendChild(svgUse('#t-' + t));
-          li.appendChild(document.createTextNode(GAME.traits[t].name));
-          list.appendChild(li);
-        });
-
+        // The rule card covers only this monster and its traits, in words, never numbers
         var rules = $('rules');
         rules.textContent = '';
-        var addRule = function (icon, label, value, here, split) {
+        var addRule = function (icon, label, hint) {
           var li = document.createElement('li');
-          li.className = (here ? 'here' : '') + (split ? ' split' : '');
           li.appendChild(icon);
-          var span = document.createElement('span');
-          span.textContent = label;
+          var text = document.createElement('span');
           var b = document.createElement('b');
-          b.textContent = value;
-          li.appendChild(span);
-          li.appendChild(b);
+          b.textContent = label;
+          var small = document.createElement('span');
+          small.className = 'rule-hint';
+          small.textContent = hint;
+          text.appendChild(b);
+          text.appendChild(small);
+          li.appendChild(text);
           rules.appendChild(li);
         };
-        Object.keys(GAME.monsters).forEach(function (id) {
-          var mon = GAME.monsters[id];
-          addRule(svgUse('#m-' + id), mon.name + ' starts at', String(mon.base), id === enc.monster);
-        });
-        Object.keys(GAME.traits).forEach(function (t, i) {
-          addRule(svgUse('#t-' + t), GAME.traits[t].name, '+' + GAME.traits[t].value, enc.traits.indexOf(t) !== -1, i === 0);
-        });
+        addRule(svgUse('#m-' + enc.monster), m.name, m.hint);
+        enc.traits.forEach(function (t) { addRule(svgUse('#t-' + t), GAME.traits[t].name, GAME.traits[t].hint); });
+        if (!enc.traits.length) {
+          var none = document.createElement('li');
+          none.className = 'rule-none';
+          none.textContent = 'No traits, just a plain ' + m.name.toLowerCase() + '.';
+          rules.appendChild(none);
+        }
       }
 
-      function drawHearts(health) {
+      // Draws maxHealth hearts with the already-lost ones broken (and a cracked one for a lost half point)
+      function drawHearts(maxHealth, hp) {
         var box = $('hearts');
         box.textContent = '';
-        for (var i = 0; i < health; i++) {
+        for (var i = 0; i < maxHealth; i++) {
           var h = document.createElement('span');
           h.className = 'heart';
           h.appendChild(svgUse('#heart', { viewBox: '0 0 32 30', class: 'slot' }));
@@ -1235,7 +1313,13 @@
           h.appendChild(svgUse('#heart', { viewBox: '0 0 32 30', class: 'half r' }));
           box.appendChild(h);
         }
-        setHealthText(health, health);
+        var hearts = Array.prototype.slice.call(box.children).reverse();
+        var lostHalves = Math.round((maxHealth - hp) * 2);
+        for (var k = 1; k <= lostHalves; k++) {
+          var heart = hearts[Math.ceil(k / 2) - 1];
+          heart.classList.add(k % 2 ? 'crack' : 'gone');
+        }
+        setHealthText(hp, maxHealth);
       }
 
       function setHealthText(left, health) {
@@ -1262,6 +1346,7 @@
       function enterBattle(q, enc) {
         drawMonster(GAME.encounters[enc]);
         $('result').hidden = true;
+        $('again').hidden = true;
         $('outcome').textContent = '';
         $('outcome').className = 'outcome';
         $('arena').hidden = false;
@@ -1269,28 +1354,48 @@
         if ($('v-battle').hidden) show('battle');
       }
 
-      function enterVoting(q, users) {
+      function enterVoting(q, users, next) {
+        clearBattleTimers(q);
         q.phase = 'voting';
         q.roundIds = {};
         users.forEach(function (u) { q.roundIds[u.id] = true; });
-        q.round = { encounter: pickEncounter(q.room, 1), health: healthFor(users.length) };
+        if (next) {
+          q.round = { encounter: next.encounter, maxHealth: next.maxHealth, hp: next.hp, number: (q.round ? q.round.number : 1) + 1 };
+        } else {
+          var max = healthFor(users.length);
+          q.round = { encounter: pickEncounter(q.room, 1), maxHealth: max, hp: max, number: 1 };
+        }
+        q.next = null;
+        q.result = null;
+        q.outcomeShown = false;
+        q.attackAsked = false;
         q.myCard = null;
         q.lastSent = null;
         q.votedSeen = {};
         q.countdownDone = false;
         q.revealAsked = false;
         buildDeck(q);
-        drawHearts(q.round.health);
+        var hadFocus = $('again').contains(document.activeElement);
         var name = GAME.monsters[GAME.encounters[q.round.encounter].monster].name;
-        $('battle-title').textContent = 'A wild ' + name + ' appears!';
-        $('battle-sub').textContent = 'Judge its traits with the rule card, then pick your card in secret.';
         enterBattle(q, q.round.encounter);
-        announce('A wild ' + name + ' appears with ' + $('foe-label').textContent.replace(/^\S+ with /, '') + '. Pick your card.');
+        if (hadFocus) $('battle-title').focus();
+        drawHearts(q.round.maxHealth, q.round.hp);
+        if (q.round.number === 1) {
+          $('battle-title').textContent = 'A wild ' + name + ' appears!';
+          announce('A wild ' + name + ' appears with ' + $('foe-label').textContent.replace(/^\S+ with /, '') + '. Pick your card.');
+        } else {
+          $('battle-title').textContent = 'Round ' + q.round.number + ': finish the ' + name + '!';
+          announce('Round ' + q.round.number + '. The ' + name + ' has ' + formatNum(q.round.hp) + ' health left. Pick your card.');
+        }
+      }
+
+      function refereeCode(q) {
+        return makeCode(q.round.encounter, q.round.maxHealth, q.round.hp);
       }
 
       function sendVote(q) {
         if (q.myCard == null) return;
-        var value = q.myCard + (isHost(q) ? '~' + makeCode(q.round.encounter, q.round.health) : '');
+        var value = q.myCard + (isHost(q) ? '~' + refereeCode(q) : '');
         if (value === q.lastSent) return;
         q.lastSent = value;
         send(q, { type: 'vote', value: value });
@@ -1311,7 +1416,7 @@
       function refereeReveal(q) {
         if (q.phase !== 'voting' || q.state.revealed || !isHost(q)) return;
         q.revealAsked = true;
-        var value = (q.myCard || '') + '~' + makeCode(q.round.encounter, q.round.health);
+        var value = (q.myCard || '') + '~' + refereeCode(q);
         if (value !== q.lastSent) {
           q.lastSent = value;
           send(q, { type: 'vote', value: value });
@@ -1347,9 +1452,7 @@
         q.state.users.forEach(function (u) { voted[u.id] = u.hasVoted; });
         var counted = countedUsers(q, q.state.users);
         var done = counted.filter(function (u) { return voted[u.id]; }).length;
-        $('vote-status').textContent = (q.myCard
-          ? 'You picked ' + q.myCard + '. You can change it until the cards are revealed. '
-          : 'Pick a card. Nobody sees it until the reveal. ') + done + ' of ' + counted.length + ' voted.';
+        $('vote-status').textContent = done + ' of ' + counted.length + ' voted';
       }
 
       function seatFor(q, u, opts) {
@@ -1393,9 +1496,9 @@
 
       function stepsLabel(p) {
         if (!p.card) return 'No vote';
-        if (p.steps === null) return 'Not a deck card \u00b7 no damage';
-        if (p.steps === 0) return 'Exact! +' + formatNum(p.share) + ' damage';
-        return p.steps + (p.steps === 1 ? ' step' : ' steps') + ' off \u00b7 +' + formatNum(p.share) + ' damage';
+        if (p.steps === null) return 'Not a card \u00b7 +0';
+        if (p.steps === 0) return 'Exact! +' + formatNum(p.share);
+        return p.steps + ' off \u00b7 +' + formatNum(p.share);
       }
 
       function enterResult(q, users) {
@@ -1408,18 +1511,19 @@
         if (hadFocus) $('battle-title').focus();
 
         if (res.error) {
-          $('battle-title').textContent = 'The referee\u2019s scroll got smudged';
-          $('battle-sub').textContent = 'We couldn\u2019t read the host\u2019s game details, so this round can\u2019t be scored. The cards are still shown below.';
+          $('battle-title').textContent = 'This round couldn\u2019t be scored';
           drawRevealedTable(q, users, null);
+          renderNextActions(q);
           announce('This round could not be scored. The cards are shown.');
           return;
         }
 
         if (q.round.encounter !== res.encounter) drawMonster(GAME.encounters[res.encounter]);
-        if ($('hearts').children.length !== res.health) drawHearts(res.health);
+        if (q.round.maxHealth !== res.maxHealth || q.round.hp !== res.hp) drawHearts(res.maxHealth, res.hp);
+        q.result = res;
+        if (!res.defeated) q.next = { encounter: res.encounter, maxHealth: res.maxHealth, hp: res.remaining };
         var name = GAME.monsters[GAME.encounters[res.encounter].monster].name;
         $('battle-title').textContent = 'Cards on the table!';
-        $('battle-sub').textContent = 'Let\u2019s see how close the unicorns got.';
 
         var flipTime = drawRevealedTable(q, users, res);
         later(q, function () { showAnswer(res); }, flipTime);
@@ -1453,7 +1557,7 @@
       function showAnswer(res) {
         $('answer-card').textContent = res.answer;
         $('breakdown').textContent = res.parts.map(function (p) { return p.name + ' ' + p.value; }).join(' + ') + ' = ' + res.answer;
-        $('damage-line').textContent = 'Team damage: ' + formatNum(res.damage) + ' against ' + res.health + ' health.';
+        $('damage-line').textContent = 'Team damage: ' + formatNum(res.damage) + ' of ' + formatNum(res.hp);
         $('result').hidden = false;
       }
 
@@ -1479,27 +1583,26 @@
         foe.classList.add('hurt');
       }
 
-      // Breaks one heart per full point of damage, cracks one for a half point; returns when the last hit lands
+      // Works in half points: a half point cracks a heart, the next half shatters it; returns when the last hit lands
       function breakHearts(q, res, start) {
         var hearts = Array.prototype.slice.call($('hearts').children).reverse();
-        var whole = Math.min(res.health, Math.floor(res.damage));
-        var half = res.damage < res.health && res.damage % 1 !== 0;
+        var from = Math.round((res.maxHealth - res.hp) * 2);
+        var to = Math.round((res.maxHealth - res.remaining) * 2);
         var gap = 320, t = start;
-        hearts.slice(0, whole).forEach(function (heart, i) {
+        var step = function (k) {
+          var heart = hearts[Math.ceil(k / 2) - 1];
+          if (!heart) return;
           later(q, function () {
-            shatter(heart);
+            if (k % 2) heart.classList.add('crack'); else shatter(heart);
             hit(q);
-            setHealthText(res.health - (i + 1), res.health);
+            setHealthText(res.maxHealth - k / 2, res.maxHealth);
           }, t);
           t += gap;
-        });
-        if (half && hearts[whole]) {
-          later(q, function () {
-            hearts[whole].classList.add('crack');
-            hit(q);
-            setHealthText(res.health - res.damage, res.health);
-          }, t);
-          t += gap;
+        };
+        for (var k = from + 1; k <= to; k++) {
+          // A whole point lands as one shatter rather than crack-then-shatter
+          if (k % 2 && k < to) continue;
+          step(k);
         }
         return t;
       }
@@ -1511,17 +1614,31 @@
         if (res.defeated) {
           foe.classList.add('defeated');
           out.className = 'outcome win';
-          out.textContent = 'Victory! The ' + name + ' is defeated \ud83c\udf89';
+          out.textContent = 'Victory! \ud83c\udf89';
           $('battle-title').textContent = 'The ' + name + ' is defeated!';
           confetti();
         } else {
-          foe.classList.add('escaped');
+          foe.classList.add('standing');
           out.className = 'outcome';
-          out.textContent = 'The ' + name + ' escaped with ' + formatNum(res.health - res.damage) + ' health left \ud83d\udca8';
-          $('battle-title').textContent = 'The ' + name + ' escaped!';
+          out.textContent = 'Still standing! \ud83d\udcaa';
+          $('battle-title').textContent = 'The ' + name + ' has ' + formatNum(res.remaining) + ' health left';
         }
-        announce('The correct answer was ' + res.answer + '. The team dealt ' + formatNum(res.damage) +
-          ' damage. ' + (res.defeated ? 'The ' + name + ' is defeated!' : 'The ' + name + ' escaped.'));
+        announce('The correct answer was ' + res.answer + '. The team dealt ' + formatNum(res.damage) + ' damage. ' +
+          (res.defeated ? 'The ' + name + ' is defeated!' : 'The ' + name + ' is still standing with ' + formatNum(res.remaining) + ' health. ' +
+            (isHost(q) ? 'Press Attack again to start the next round.' : 'Waiting for the host to attack again.')));
+        q.outcomeShown = true;
+        renderNextActions(q);
+      }
+
+      // After a result: a beaten (or unscorable) monster offers Play again; a survivor lets the host attack again
+      function renderNextActions(q) {
+        if (q.phase !== 'result' || (q.result && !q.outcomeShown)) return;
+        var survived = !!q.next;
+        var host = isHost(q);
+        $('again').hidden = false;
+        $('attack-btn').hidden = !survived || !host;
+        $('attack-wait').hidden = !survived || host;
+        $('again-btn').hidden = survived;
       }
 
       function confetti() {
@@ -1540,22 +1657,40 @@
         setTimeout(function () { box.textContent = ''; }, 3500);
       }
 
+      // A tab that arrived after a reveal: join the next round, or start a fresh quest if this battle is over
+      function renderWatching(q, users, fresh) {
+        $('started-sub').textContent = q.next
+          ? 'A battle is under way. You\u2019ll join in from the next round.'
+          : 'This battle is over. Start a fresh quest to play.';
+        $('started-again').hidden = !!q.next;
+        renderRoster($('roster-started'), users, q, fresh);
+        // If everyone who fought has left, this tab is host and must keep the fight going
+        if (q.next && isHost(q) && !q.attackAsked) {
+          q.attackAsked = true;
+          send(q, { type: 'reset' });
+        }
+      }
+
       function renderQuest(q, users, fresh) {
         var s = q.state;
         if (s.revealed) {
-          if (q.phase === 'result' || q.phase === 'watching') return;
+          if (q.phase === 'result') return renderNextActions(q);
+          if (q.phase === 'watching') return renderWatching(q, users, fresh);
           if (q.phase === 'voting') return enterResult(q, users);
           // Story 8's start reveal has no votes; votes mean a battle round finished before this tab joined it
           if (!q.phase && s.votes && Object.keys(s.votes).length) {
             q.phase = 'watching';
-            $('started-sub').textContent = 'A battle is already under way. You\u2019ll join in from the next monster.';
+            // Remember the survivor so this tab can join the next round on the same monster
+            var seen = scoreRound(s);
+            q.next = seen.error || seen.defeated ? null : { encounter: seen.encounter, maxHealth: seen.maxHealth, hp: seen.remaining };
             show('started');
-            renderRoster($('roster-started'), users, q, fresh);
+            renderWatching(q, users, fresh);
             return;
           }
           q.phase = 'starting';
           if ($('v-started').hidden) {
             $('started-sub').textContent = 'Your unicorns are ready. The first monster is warming up.';
+            $('started-again').hidden = true;
             show('started');
           }
           renderRoster($('roster-started'), users, q, fresh);
@@ -1567,6 +1702,8 @@
           return;
         }
         if (q.phase === 'starting') enterVoting(q, users);
+        // The host's reset after a survived round opens the next round on the same monster
+        else if ((q.phase === 'result' || q.phase === 'watching') && q.next) enterVoting(q, users, q.next);
         if (q.phase === 'voting') renderVoting(q, users);
       }
 
@@ -1575,6 +1712,17 @@
         if (!q || !q.state || !isHost(q) || q.revealAsked) return;
         refereeReveal(q);
       });
+
+      $('attack-btn').addEventListener('click', function () {
+        var q = quest;
+        if (!q || !q.state || !isHost(q) || q.phase !== 'result' || !q.next || q.attackAsked) return;
+        q.attackAsked = true;
+        send(q, { type: 'reset' });
+      });
+
+      // Later Stories add the next monster; until then a fresh quest is the way to play again
+      $('again-btn').addEventListener('click', function () { location.hash = newRoomCode(); });
+      $('started-again').addEventListener('click', function () { location.hash = newRoomCode(); });
 
       /* ---------- Events ---------- */
 
