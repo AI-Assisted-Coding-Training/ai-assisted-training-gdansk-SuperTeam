@@ -50,7 +50,7 @@ Expected `.backlog/config.json` shape:
 
 - `repository` (`owner/repo`) is inferred from `git remote get-url origin` in the folder containing `.backlog/config.json` (unless `repository` is explicitly set in `.backlog/config.json`).
 - `issueTypeField` defaults to `"IssueType"` (can be overridden in `.backlog/config.json`).
-- Store local ticket Markdown files inside the discovered `.backlog/` folder (for example `.backlog/tickets/`). Never commit ticket Markdown files — GitHub Issues is the source of truth.
+- Store local ticket Markdown files inside the discovered `.backlog/` folder (for example `.backlog/tickets/`). Ticket files are tracked in git so the whole team can read them after cloning or pulling, but GitHub Issues remains the source of truth: refresh files with the Fetch Workflow, and after a ticket changes in GitHub (or you change a file and sync it with `approve`), commit the updated file on a branch and open a PR.
 
 ### 1.2 Check GitHub CLI readiness
 

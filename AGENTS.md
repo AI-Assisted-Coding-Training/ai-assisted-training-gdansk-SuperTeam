@@ -22,7 +22,7 @@
   - `create-pull-request/` — preparing and opening review-ready pull requests.
   - `ticket-test-cases/` — deriving test cases for a Ticket and adding them to it.
   - `implement-ticket/` — delivering a Ticket end to end, from fetching it to subagent code review and opening the PR.
-- `.backlog/` — local backlog configuration and ticket working files used by backlog workflows.
+- `.backlog/` — backlog configuration and ticket files (`.backlog/tickets/`) used by backlog workflows. Ticket files are tracked in git so everyone can read them, but GitHub Issues stays the source of truth.
 - `transcripts/` — transcript processing flow:
   - `in/` input files
   - `out/` generated summaries
