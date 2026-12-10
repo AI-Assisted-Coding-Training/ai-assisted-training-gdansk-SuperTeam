@@ -781,9 +781,7 @@
         <div id="foe" class="foe">
           <svg viewBox="0 0 200 200" role="img" aria-labelledby="foe-label">
             <title id="foe-label"></title>
-            <g id="foe-back"></g>
-            <use id="foe-body" href="#m-gnome"/>
-            <g id="foe-front"></g>
+            <g id="foe-crew"></g>
           </svg>
           <span class="poof" aria-hidden="true">💥</span>
           <span class="taunt" aria-hidden="true">Is that all? 💪</span>
@@ -910,8 +908,22 @@
           { monster: 'ogre', traits: [] },
           { monster: 'troll', traits: [] },
           { monster: 'gnome', traits: ['club', 'eyes'] },
-          { monster: 'ogre', traits: ['club', 'armour'] }
+          { monster: 'ogre', traits: ['club', 'armour'] },
+          // Gangs: several small monsters at once, each with the same traits, so the answer is count x one of them
+          { monster: 'gnome', count: 2, traits: [] },
+          { monster: 'gnome', count: 3, traits: [] },
+          { monster: 'gnome', count: 5, traits: [] },
+          { monster: 'gnome', count: 2, traits: ['armour'] },
+          { monster: 'gnome', count: 4, traits: ['hat'] },
+          { monster: 'gnome', count: 3, traits: ['hat', 'eyes'] }
         ],
+        // Where each member of a gang stands in the 200x200 arena: [centre x, centre y, scale], back row first
+        gangLayouts: {
+          2: [[55, 105, 0.55], [145, 105, 0.55]],
+          3: [[50, 80, 0.45], [150, 80, 0.45], [100, 130, 0.5]],
+          4: [[55, 70, 0.42], [145, 70, 0.42], [55, 145, 0.42], [145, 145, 0.42]],
+          5: [[40, 70, 0.38], [100, 55, 0.38], [160, 70, 0.38], [65, 140, 0.4], [135, 140, 0.4]]
+        },
         // A run: some regular monsters, then the boss until it is beaten or the team falls. All tuning numbers live here.
         run: {
           regularMonsters: 5,
@@ -971,22 +983,47 @@
         var maxTier = tierForLevel(GAME.playerLevel);
         var pool = [];
         GAME.encounters.forEach(function (enc, i) { if (tierOf(enc) <= maxTier) pool.push(i); });
-        var order = seededShuffle(pool, hashText(room + '#' + run));
+        var order = spreadOut(seededShuffle(pool, hashText(room + '#' + run)));
         // Consecutive runs never repeat the same order
         if (run > 0) {
           var n = Math.min(GAME.run.regularMonsters, pool.length);
-          var prev = seededShuffle(pool, hashText(room + '#' + (run - 1)));
-          if (order.slice(0, n).join() === prev.slice(0, n).join()) order.push(order.shift());
+          var prev = spreadOut(seededShuffle(pool, hashText(room + '#' + (run - 1))));
+          if (order.slice(0, n).join() === prev.slice(0, n).join()) { order.push(order.shift()); order = spreadOut(order); }
         }
         return GAME.encounters[order[step % order.length]];
+      }
+
+      // Reorders encounter indexes so the same kind of monster never shows up twice in a row, where the pool allows
+      function spreadOut(order) {
+        var left = order.slice();
+        var out = [];
+        while (left.length) {
+          var last = out.length ? GAME.encounters[out[out.length - 1]].monster : null;
+          var pick = 0;
+          for (var i = 0; i < left.length; i++) {
+            if (GAME.encounters[left[i]].monster !== last) { pick = i; break; }
+          }
+          out.push(left.splice(pick, 1)[0]);
+        }
+        return out;
+      }
+
+      function gangSize(enc) { return enc.count > 1 ? enc.count : 1; }
+
+      // "Gnome", or "Gang of 3 Gnomes" for several small monsters at once
+      function foeName(enc) {
+        var name = GAME.monsters[enc.monster].name;
+        var n = gangSize(enc);
+        return n > 1 ? 'Gang of ' + n + ' ' + name + 's' : name;
       }
 
       function encounterParts(enc) {
         var m = GAME.monsters[enc.monster];
         var parts = [{ name: m.name, value: m.base }];
         enc.traits.forEach(function (t) { parts.push({ name: GAME.traits[t].name, value: GAME.traits[t].value }); });
-        var total = parts.reduce(function (sum, p) { return sum + p.value; }, 0);
-        return { parts: parts, total: total };
+        var each = parts.reduce(function (sum, p) { return sum + p.value; }, 0);
+        var count = gangSize(enc);
+        return { parts: parts, count: count, total: each * count };
       }
 
       function healthFor(players) {
@@ -1054,7 +1091,7 @@
         return {
           run: code.run, step: code.step, enc: enc, boss: isBossStep(code.step),
           maxHealth: hp, hp: hp, teamMax: code.teamMax, teamHp: code.teamHp, teamAfter: teamAfter,
-          answer: sum.total, parts: sum.parts, players: players, damage: damage, remaining: remaining,
+          answer: sum.total, parts: sum.parts, count: sum.count, players: players, damage: damage, remaining: remaining,
           defeated: defeated, outcome: outcome,
           next: outcome === 'next' ? { run: code.run, step: code.step + 1, teamMax: code.teamMax, teamHp: teamAfter } : null
         };
@@ -1367,24 +1404,46 @@
 
       function isHost(q) { return q.state.hostId === q.myId; }
 
+      // Draws one monster, or a gang of them, each with its back traits, body and front traits
+      function drawCrew(monster, traits, count) {
+        var m = GAME.monsters[monster];
+        var crew = $('foe-crew');
+        crew.textContent = '';
+        var spots = GAME.gangLayouts[count] || [[100, 100, 1]];
+        spots.forEach(function (spot, i) {
+          var g = document.createElementNS(SVG_NS, 'g');
+          var s = spot[2];
+          if (s !== 1) g.setAttribute('transform', 'translate(' + (spot[0] - 100 * s) + ' ' + (spot[1] - 100 * s) + ') scale(' + s + ')');
+          var back = document.createElementNS(SVG_NS, 'g');
+          var front = document.createElementNS(SVG_NS, 'g');
+          var body = document.createElementNS(SVG_NS, 'use');
+          body.setAttribute('href', '#m-' + monster);
+          body.setAttribute('width', 200);
+          body.setAttribute('height', 200);
+          traits.forEach(function (t) {
+            var a = m.anchors[t];
+            var use = document.createElementNS(SVG_NS, 'use');
+            use.setAttribute('href', '#t-' + t);
+            use.setAttribute('x', a[0]);
+            use.setAttribute('y', a[1]);
+            use.setAttribute('width', a[2]);
+            use.setAttribute('height', a[2]);
+            (GAME.traits[t].behind ? back : front).appendChild(use);
+          });
+          g.appendChild(back);
+          g.appendChild(body);
+          g.appendChild(front);
+          crew.appendChild(g);
+        });
+      }
+
       function drawMonster(enc) {
         var m = GAME.monsters[enc.monster];
-        var back = $('foe-back'), front = $('foe-front');
-        back.textContent = '';
-        front.textContent = '';
-        $('foe-body').setAttribute('href', '#m-' + enc.monster);
-        enc.traits.forEach(function (t) {
-          var a = m.anchors[t];
-          var use = document.createElementNS(SVG_NS, 'use');
-          use.setAttribute('href', '#t-' + t);
-          use.setAttribute('x', a[0]);
-          use.setAttribute('y', a[1]);
-          use.setAttribute('width', a[2]);
-          use.setAttribute('height', a[2]);
-          (GAME.traits[t].behind ? back : front).appendChild(use);
-        });
+        var count = gangSize(enc);
+        drawCrew(enc.monster, enc.traits, count);
         var names = enc.traits.map(function (t) { return GAME.traits[t].name.toLowerCase(); });
-        $('foe-label').textContent = m.name + (names.length ? ' with ' + names.join(', ') : ' with no traits');
+        var who = count > 1 ? 'A gang of ' + count + ' ' + m.name.toLowerCase() + 's, each' : m.name;
+        $('foe-label').textContent = who + (names.length ? ' with ' + names.join(', ') : ' with no traits');
         $('foe').className = 'foe';
 
         // The rule card covers only this monster and its traits, in words, never numbers
@@ -1405,11 +1464,12 @@
           rules.appendChild(li);
         };
         addRule(svgUse('#m-' + enc.monster), m.name, m.hint);
+        if (count > 1) addRule(svgUse('#m-' + enc.monster), 'Gang of ' + count, 'Each one counts');
         enc.traits.forEach(function (t) { addRule(svgUse('#t-' + t), GAME.traits[t].name, GAME.traits[t].hint); });
         if (!enc.traits.length) {
           var none = document.createElement('li');
           none.className = 'rule-none';
-          none.textContent = 'No traits, just a plain ' + m.name.toLowerCase() + '.';
+          none.textContent = count > 1 ? 'No traits, just plain ' + m.name.toLowerCase() + 's.' : 'No traits, just a plain ' + m.name.toLowerCase() + '.';
           rules.appendChild(none);
         }
       }
@@ -1509,7 +1569,7 @@
         q.revealAsked = false;
         buildDeck(q);
         var hadFocus = $('again').contains(document.activeElement);
-        var name = GAME.monsters[q.round.enc.monster].name;
+        var name = foeName(q.round.enc);
         enterBattle(q, q.round.enc);
         if (hadFocus) $('battle-title').focus();
         drawHearts(q.round.maxHealth, q.round.maxHealth);
@@ -1525,7 +1585,7 @@
         } else {
           $('battle-title').textContent = 'The ' + name + ' is back with new tricks!';
         }
-        announce($('step-label').textContent + '. ' + $('battle-title').textContent + ' It has ' + traits + '. Team health ' +
+        announce($('step-label').textContent + '. ' + $('battle-title').textContent + (gangSize(q.round.enc) > 1 ? ' Each one has ' : ' It has ') + traits + '. Team health ' +
           formatNum(q.round.teamHp) + ' of ' + q.round.teamMax + '. Pick your card.');
       }
 
@@ -1670,7 +1730,7 @@
         q.result = res;
         q.next = res.next;
         q.end = res.outcome === 'next' ? null : { kind: res.outcome, run: res.run };
-        var name = GAME.monsters[res.enc.monster].name;
+        var name = foeName(res.enc);
         $('battle-title').textContent = 'Cards on the table!';
 
         var flipTime = drawRevealedTable(q, users, res);
@@ -1704,7 +1764,8 @@
 
       function showAnswer(res) {
         $('answer-card').textContent = res.answer;
-        $('breakdown').textContent = res.parts.map(function (p) { return p.name + ' ' + p.value; }).join(' + ') + ' = ' + res.answer;
+        var sum = res.parts.map(function (p) { return p.name + ' ' + p.value; }).join(' + ');
+        $('breakdown').textContent = (res.count > 1 ? res.count + ' \u00d7 (' + sum + ')' : sum) + ' = ' + res.answer;
         $('damage-line').textContent = 'Team damage: ' + formatNum(res.damage) + ' of ' + formatNum(res.hp);
         $('result').hidden = false;
       }
@@ -1810,9 +1871,7 @@
           $('end-title').textContent = '\ud83d\udc80 The gnomes win!';
           $('end-sub').textContent = 'The team ran out of health. Better luck next run.';
           var foe = $('foe');
-          $('foe-back').textContent = '';
-          $('foe-front').textContent = '';
-          $('foe-body').setAttribute('href', '#m-gnome');
+          drawCrew('gnome', [], 1);
           $('foe-label').textContent = 'A gnome cheering';
           foe.className = 'foe cheer';
         }
