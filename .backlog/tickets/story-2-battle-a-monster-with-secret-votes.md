@@ -1,6 +1,6 @@
 # Battle a monster with secret votes
 
-Story: #9 (CLOSED) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/9
+Story: 2 (CLOSED) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/9
 
 **As the** Planning Poker Player
 

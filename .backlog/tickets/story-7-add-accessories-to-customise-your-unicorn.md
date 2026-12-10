@@ -1,6 +1,6 @@
 # Add accessories to customise your unicorn
 
-Story: #19 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/19
+Story: 7 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/19
 
 **As the** Planning Poker Player
 

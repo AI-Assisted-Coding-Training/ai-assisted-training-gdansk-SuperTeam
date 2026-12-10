@@ -1,6 +1,6 @@
 # Join a quest lobby as a unicorn
 
-Story: #8 (CLOSED) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/8
+Story: 1 (CLOSED) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-training-gdansk-SuperTeam/issues/8
 
 **As the** Planning Poker Player
 
