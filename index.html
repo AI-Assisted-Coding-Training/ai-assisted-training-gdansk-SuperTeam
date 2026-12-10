@@ -530,6 +530,7 @@
       .seat .avatar { width: 1.5rem; height: 1.5rem; }
       .seat .who { font-size: .85rem; }
       .seat .state { font-size: .75rem; }
+      .seat .lvl { font-size: .65rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .battle .pcard { width: 2rem; height: 2.8rem; font-size: 1rem; }
       /* Keep large rosters in normal flow so they scroll before the controls. */
       .battle:has(.table > .seat:nth-child(11)) {
@@ -538,7 +539,10 @@
       }
       .battle:has(.table > .seat:nth-child(11)) .b-side { min-height: min-content; }
     }
-    @media (min-width: 761px) and (max-width: 1000px) {
+    @media (min-width: 1280px) {
+      .battle { grid-template-columns: minmax(26rem, .75fr) minmax(40rem, 1.25fr); }
+    }
+    @media (min-width: 761px) and (max-width: 1279px) {
       .battle:has(.table > .seat:nth-child(10)) {
         height: auto; min-height: 100vh; min-height: 100dvh; max-height: 100vh; max-height: 100dvh;
         grid-template-rows: auto min-content auto;
