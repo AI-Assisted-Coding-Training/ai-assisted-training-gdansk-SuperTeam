@@ -149,6 +149,22 @@
     }
     .panel h2 { font-size: 1.2rem; margin: 1.75rem 0 .75rem; }
     .panel .sub { margin-bottom: 1.25rem; }
+    #v-lobby {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 106%, rgba(63,122,99,.24), transparent 34%),
+        linear-gradient(135deg, rgba(111,101,80,.12) 25%, transparent 25.5%),
+        var(--surface);
+      border: 3px solid var(--rim, var(--line));
+      box-shadow: inset 0 0 0 8px rgba(63,122,99,.08), 0 6px 18px rgba(var(--shadow), .08);
+    }
+    #v-lobby::before {
+      content: ""; position: absolute; left: 50%; bottom: -3px; width: 42%; height: 22%;
+      transform: translateX(-50%);
+      border: 10px solid var(--rim, var(--line)); border-bottom: 0;
+      border-radius: 999px 999px 0 0;
+      opacity: .24; pointer-events: none;
+    }
     .quest label { display: block; font-weight: 700; margin-bottom: .35rem; }
     .quest input[type="text"] {
       width: 100%; font: inherit; padding: .75rem 1rem; border-radius: .8rem;
@@ -243,6 +259,97 @@
       grid-template-columns: minmax(0, 1.25fr) minmax(17rem, .75fr);
       grid-template-rows: auto minmax(9rem, 1fr) auto;
       grid-template-areas: "head head" "foe side" "bottom bottom";
+      position: relative;
+      isolation: isolate;
+      background: radial-gradient(circle at 50% 62%, #b7aa86 0 12%, transparent 12.5%),
+                  linear-gradient(135deg, #91855f 0 18%, #6f6550 18.5% 36%, #91855f 36.5% 54%, #6f6550 54.5% 72%, #91855f 72.5%);
+      background-size: cover;
+      border-radius: 1.25rem;
+    }
+    .battle::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background: linear-gradient(180deg, rgba(251, 250, 246, .88), rgba(251, 250, 246, .68));
+      border-radius: inherit;
+    }
+    .battle.room-entrance {
+      background:
+        radial-gradient(circle at 50% 82%, rgba(167,200,161,.55), transparent 26%),
+        linear-gradient(135deg, #7f9b78, #5d6b58);
+    }
+    .battle.room-1 {
+      background:
+        radial-gradient(circle at 15% 74%, #a7c8a1 0 5%, transparent 5.5%),
+        linear-gradient(120deg, #7f9b78 0 20%, #9b9273 20.5% 42%, #6f7e68 42.5% 72%, #5d6b58 72.5%);
+    }
+    .battle.room-2 {
+      background:
+        linear-gradient(90deg, transparent 0 13%, rgba(31,43,38,.18) 13.5% 15%, transparent 15.5% 85%, rgba(31,43,38,.18) 85.5% 87%, transparent 87.5%),
+        linear-gradient(145deg, #68705d, #51594a);
+    }
+    .battle.room-3 {
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(255,203,112,.16), transparent 18%),
+        linear-gradient(135deg, #434941, #2f3732);
+    }
+    .battle.room-4 {
+      background:
+        radial-gradient(circle at 50% 70%, rgba(175,78,78,.25), transparent 22%),
+        linear-gradient(135deg, #303630, #202724);
+    }
+    .battle.room-5 {
+      background:
+        linear-gradient(90deg, transparent 0 18%, rgba(20,25,23,.2) 18.5% 20.5%, transparent 21% 79%, rgba(20,25,23,.2) 79.5% 81.5%, transparent 82%),
+        linear-gradient(145deg, #555b51, #3f463f);
+    }
+    .battle.boss-lair {
+      background:
+        radial-gradient(circle at 50% 28%, rgba(255,190,90,.42), transparent 11%),
+        radial-gradient(circle at 50% 100%, #6a2d3a, transparent 34%),
+        linear-gradient(135deg, #321c27, #17151f 72%);
+    }
+    @media (prefers-color-scheme: dark) {
+      .battle::before { background: linear-gradient(180deg, rgba(31,35,64,.88), rgba(31,35,64,.72)); }
+    }
+    .battle .b-head, .battle .foe-wrap, .battle .b-side, .battle .b-bottom {
+      background: rgba(251, 250, 246, .82);
+    }
+    .battle .b-head { border-radius: .8rem; padding-inline: .5rem; }
+    .battle .foe-wrap { border-radius: 1rem; }
+    .battle .b-side { border-radius: 1rem; padding: .35rem; }
+    .battle .b-bottom { border-radius: .8rem .8rem 0 0; }
+    @media (prefers-color-scheme: dark) {
+      .battle .b-head, .battle .foe-wrap, .battle .b-side, .battle .b-bottom {
+        background: rgba(31, 35, 64, .84);
+      }
+    }
+    .room-transition {
+      position: fixed; inset: 0; z-index: 18; display: grid; place-items: center;
+      pointer-events: none; background: rgba(18, 20, 28, .24);
+      opacity: 0;
+    }
+    .room-transition.visible { opacity: 1; }
+    .room-transition.walk {
+      animation: room-fade .9s var(--ease) both;
+    }
+    .room-transition.fade {
+      animation: room-fade .24s ease-out both;
+    }
+    .room-transition .walkers {
+      min-width: 19rem; min-height: 7rem; display: grid; place-items: center;
+      border-radius: 1.2rem; background: var(--surface); border: 2px solid var(--line);
+      box-shadow: 0 14px 36px rgba(var(--shadow), .28);
+      font-weight: 800; text-align: center;
+    }
+    .room-transition .unicorns {
+      display: block; font-size: 2.7rem; letter-spacing: .15rem;
+      animation: unicorn-walk .72s ease-in-out both;
+    }
+    @keyframes unicorn-walk {
+      from { transform: translateX(-35vw); }
+      to { transform: translateX(35vw); }
+    }
+    @keyframes room-fade {
+      0% { opacity: 0; } 18% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; }
     }
     @media not (prefers-color-scheme: dark) { .battle { --accent: #35705a; } }
     .b-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; }
@@ -497,6 +604,12 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
+      .room-transition.fade {
+        animation: reduced-room-fade .24s ease-out both !important;
+      }
+      @keyframes reduced-room-fade {
+        0% { opacity: 1; } 100% { opacity: 0; }
+      }
     }
   </style>
 </head>
@@ -874,6 +987,12 @@
     </section>
 
     <section id="v-battle" class="battle" aria-labelledby="battle-title" hidden>
+      <div id="room-transition" class="room-transition" aria-hidden="true">
+        <div class="walkers">
+          <span id="room-transition-name">Entering the next room</span>
+          <span class="unicorns" aria-hidden="true">🦄 🦄 🦄</span>
+        </div>
+      </div>
       <div class="b-head">
         <h1 id="battle-title" tabindex="-1">A wild monster appears!</h1>
         <span id="step-label" class="step-label"></span>
@@ -1618,7 +1737,9 @@
         (q.timers || []).forEach(clearTimeout);
         q.timers = [];
         q.countdown = false;
+        q.transitioning = false;
         $('countdown').hidden = true;
+        $('room-transition').className = 'room-transition';
       }
 
       function svgUse(href, attrs) {
@@ -1665,6 +1786,46 @@
           g.appendChild(front);
           crew.appendChild(g);
         });
+      }
+
+      function roomForStep(step) {
+        if (!Number.isFinite(step) || step < 0) return 'room-entrance';
+        if (isBossStep(step)) return 'boss-lair';
+        return 'room-' + (step % 5 + 1);
+      }
+
+      function roomName(step) {
+        if (isBossStep(step)) return 'the boss lair';
+        if (!Number.isFinite(step) || step < 0) return 'the dungeon entrance';
+        return 'dungeon room ' + ((step % 5) + 1);
+      }
+
+      function applyRoom(step) {
+        var battle = $('v-battle');
+        battle.classList.remove('room-entrance', 'room-1', 'room-2', 'room-3', 'room-4', 'room-5', 'boss-lair');
+        battle.classList.add(step < 0 ? 'room-entrance' : roomForStep(step));
+      }
+
+      function playRoomTransition(q, step, restart) {
+        clearBattleTimers(q);
+        q.transitioning = true;
+        if (restart) applyRoom(-1);
+        $('deck').querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+        $('reveal-btn').disabled = true;
+        var overlay = $('room-transition');
+        $('room-transition-name').textContent = restart ? 'Back at the dungeon entrance' : 'Entering ' + roomName(step);
+        overlay.className = 'room-transition visible ' + (reduceMotion.matches ? 'fade' : 'walk');
+        announce(restart ? 'Back at the dungeon entrance.' : 'Entering ' + roomName(step) + '.');
+        var finish = function () {
+          overlay.className = 'room-transition';
+          q.transitioning = false;
+          applyRoom(step);
+          $('deck').querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+          $('reveal-btn').disabled = false;
+          announce(restart ? 'You are in dungeon room 1. Pick your card.' : roomName(step) + ' is ready. Pick your card.');
+          render(q);
+        };
+        q.timers.push(setTimeout(finish, reduceMotion.matches ? 240 : 900));
       }
 
       function drawMonster(enc) {
@@ -1761,6 +1922,7 @@
 
       function enterBattle(q, enc) {
         drawMonster(enc);
+        applyRoom(q.round ? q.round.step : 0);
         $('result').hidden = true;
         $('again').hidden = true;
         $('end').hidden = true;
@@ -1801,6 +1963,11 @@
         var hadFocus = $('again').contains(document.activeElement);
         var name = foeName(q.round.enc);
         enterBattle(q, q.round.enc);
+        if (next && next.run > 0 && step === 0) {
+          playRoomTransition(q, step, true);
+        } else if (step > 0) {
+          playRoomTransition(q, step, false);
+        }
         if (hadFocus) $('battle-title').focus();
         drawHearts(q.round.maxHealth, q.round.maxHealth);
         drawTeam(q.round.teamMax, q.round.teamHp);
@@ -1833,7 +2000,7 @@
       }
 
       function pickCard(q, value) {
-        if (quest !== q || q.phase !== 'voting' || q.state.revealed || q.myCard === value) return;
+        if (quest !== q || q.phase !== 'voting' || q.transitioning || q.state.revealed || q.myCard === value) return;
         q.myCard = value;
         sendVote(q);
         $('deck').querySelectorAll('button').forEach(function (b) {
@@ -1845,7 +2012,7 @@
 
       // Only the host reveals, and its vote must carry the game-state code or nobody can score the round
       function refereeReveal(q) {
-        if (q.phase !== 'voting' || q.state.revealed || !isHost(q)) return;
+        if (q.phase !== 'voting' || q.transitioning || q.state.revealed || !isHost(q)) return;
         q.revealAsked = true;
         var value = (q.myCard || '') + '~' + refereeCode(q);
         if (value !== q.lastSent) {
@@ -1922,10 +2089,12 @@
         });
         renderVoteStatus(q);
         $('reveal-btn').hidden = !isHost(q);
+        $('reveal-btn').disabled = !!q.transitioning;
+        $('deck').querySelectorAll('button').forEach(function (b) { b.disabled = !!q.transitioning; });
         // A host promoted after the countdown finished must still send the reveal
         if (q.countdownDone && !q.revealAsked) refereeReveal(q);
         var counted = countedUsers(q, users);
-        if (!q.countdown && counted.length && counted.every(function (u) { return voted[u.id]; })) startCountdown(q);
+        if (!q.transitioning && !q.countdown && counted.length && counted.every(function (u) { return voted[u.id]; })) startCountdown(q);
       }
 
       function stepsLabel(p) {
@@ -2141,8 +2310,23 @@
       // A tab that arrived after a reveal: join the next monster, or see how the run ended
       function renderWatching(q, users, fresh) {
         var host = isHost(q);
-        if (q.next) {
+        if (q.next && q.currentStep) {
           $('started-sub').textContent = 'A battle is under way. You\u2019ll join in from the next monster.';
+          q.round = {
+            run: q.currentStep.run, step: q.currentStep.step, enc: encounterFor(q.room, q.currentStep.run, q.currentStep.step),
+            maxHealth: monsterHealth(users.length, isBossStep(q.currentStep.step)),
+            teamMax: q.currentStep.teamMax, teamHp: q.currentStep.teamHp
+          };
+          enterBattle(q, q.round.enc);
+          $('play').hidden = true;
+          $('arena').hidden = false;
+          drawHearts(q.round.maxHealth, q.round.maxHealth);
+          drawTeam(q.round.teamMax, q.round.teamHp);
+          $('step-label').textContent = stepLabel(q.round.step);
+          $('battle-title').textContent = isBossStep(q.round.step)
+            ? 'The ' + GAME.monsters[q.round.enc.monster].name + ' awaits!'
+            : 'Next up: a ' + GAME.monsters[q.round.enc.monster].name + '!';
+          announce(roomName(q.round.step) + '. ' + $('battle-title').textContent + ' Join in when the host brings the next monster.');
         } else if (q.end && q.end.kind === 'win') {
           $('started-sub').textContent = 'The team beat the boss and won the quest! ' + (host ? 'Press Play again to start a new run.' : 'Waiting for the host to play again\u2026');
         } else if (q.end && q.end.kind === 'lose') {
@@ -2173,8 +2357,14 @@
             q.next = null;
             q.end = null;
             if (seen.error) q.end = { kind: 'error', run: 0 };
-            else if (seen.outcome === 'next') q.next = seen.next;
-            else q.end = { kind: seen.outcome, run: seen.run };
+            else {
+              q.currentStep = {
+                run: seen.run, step: seen.step,
+                teamMax: seen.teamMax, teamHp: seen.teamAfter
+              };
+              if (seen.outcome === 'next') q.next = seen.next;
+              else q.end = { kind: seen.outcome, run: seen.run };
+            }
             show('started');
             renderWatching(q, users, fresh);
             return;
