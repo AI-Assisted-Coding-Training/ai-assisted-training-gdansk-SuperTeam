@@ -590,6 +590,17 @@
       text-shadow: 0 6px 0 rgba(var(--shadow), .25); animation: tick 1s forwards;
     }
     @keyframes tick { 0% { transform: scale(2.4); opacity: 0; } 20% { transform: scale(1); opacity: 1; } 75% { opacity: 1; } 100% { transform: scale(.6); opacity: 0; } }
+    /* Join, leave and host notes sit at the top so they never cover the cards */
+    .notes {
+      position: fixed; top: .5rem; left: 50%; transform: translateX(-50%); z-index: 21; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; gap: .3rem; width: max-content; max-width: calc(100vw - 1rem);
+    }
+    .note {
+      margin: 0; padding: .3rem .9rem; border-radius: 999px; background: var(--surface); border: 2px solid var(--accent);
+      font-weight: 700; font-size: .9rem; box-shadow: 0 4px 12px rgba(var(--shadow), .2); overflow-wrap: anywhere;
+      animation: note 4s var(--ease) forwards;
+    }
+    @keyframes note { 0% { opacity: 0; transform: translateY(-8px); } 10%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
     .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 19; }
     .confetti i {
       position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px;
@@ -1132,6 +1143,7 @@
       </div>
     </section>
     <div id="countdown" class="countdown" aria-hidden="true" hidden></div>
+    <div id="notes" class="notes" aria-hidden="true"></div>
     <div id="confetti" class="confetti" aria-hidden="true"></div>
 
     <section id="v-error" class="panel center" aria-labelledby="error-title" hidden>
@@ -1188,7 +1200,7 @@
       var GAME = {
         deck: ['1', '2', '3', '5', '8', '13', '21'],
         countdownSeconds: 3,
-        codeVersion: 'v3',
+        codeVersion: 'v4',
         // Points per reveal, and levels: level 2 needs firstLevelAt points and each later level needs extraPerLevel more than the one before
         progress: {
           exactPoints: 3,
@@ -1431,16 +1443,18 @@
         };
       }
 
-      // Team health is stored in half points because an escaping monster can leave half a point
-      function makeCode(run, step, tier, monsterMax, teamMax, teamHp) {
-        return GAME.codeVersion + '.' + run + '.' + step + '.' + tier + '.' + monsterMax + '.' + teamMax + '.' + Math.round(teamHp * 2);
+      // Monster and team health are stored in half points because a near miss deals half a point
+      function makeCode(run, step, tier, monsterMax, monsterHp, teamMax, teamHp) {
+        return GAME.codeVersion + '.' + run + '.' + step + '.' + tier + '.' + monsterMax + '.' + Math.round(monsterHp * 2) + '.' +
+          teamMax + '.' + Math.round(teamHp * 2);
       }
 
       function parseCode(code) {
-        var m = /^v3\.(\d{1,2})\.(\d{1,3})\.([1-3])\.(\d{1,5})\.(\d{1,3})\.(\d{1,3})$/.exec(code || '');
+        var m = /^v4\.(\d{1,2})\.(\d{1,3})\.([1-3])\.(\d{1,5})\.(\d{1,6})\.(\d{1,3})\.(\d{1,3})$/.exec(code || '');
         if (!m) return null;
-        var c = { run: +m[1], step: +m[2], tier: +m[3], monsterMax: +m[4], teamMax: +m[5], teamHp: +m[6] / 2 };
+        var c = { run: +m[1], step: +m[2], tier: +m[3], monsterMax: +m[4], monsterHp: +m[5] / 2, teamMax: +m[6], teamHp: +m[7] / 2 };
         if (c.monsterMax < 1) return null;
+        if (c.monsterHp <= 0 || c.monsterHp > c.monsterMax) return null;
         if (c.teamMax < 1 || c.teamMax > teamHealthFor(MAX_ROOM_USERS) || c.teamHp <= 0 || c.teamHp > c.teamMax) return null;
         return c;
       }
@@ -1471,22 +1485,32 @@
             before: before, levelBefore: level, points: after, level: levelFor(after)
           };
         });
-        var hp = code.monsterMax;
+        var hp = code.monsterHp;
+        var boss = isBossStep(code.step);
         var defeated = damage >= hp;
         var remaining = Math.max(0, hp - damage);
-        // A monster that gets away (or a boss that survives) hits the team for the health it has left
-        var teamAfter = defeated ? code.teamHp : Math.max(0, code.teamHp - remaining);
-        var outcome = defeated && isBossStep(code.step) ? 'win' : teamAfter <= 0 ? 'lose' : 'next';
-        return {
-          run: code.run, step: code.step, enc: enc, boss: isBossStep(code.step),
-          maxHealth: hp, hp: hp, teamMax: code.teamMax, teamHp: code.teamHp, teamAfter: teamAfter,
-          answer: sum.total, parts: sum.parts, count: sum.count, players: players, damage: damage, remaining: remaining,
-          defeated: defeated, outcome: outcome,
-          next: outcome === 'next' ? {
+        // Monsters never flee: a survivor keeps its damage and fights on. Only a surviving boss hits the team, for the health it has left
+        var teamAfter = boss && !defeated ? Math.max(0, code.teamHp - remaining) : code.teamHp;
+        var outcome = defeated && boss ? 'win' : teamAfter <= 0 ? 'lose' : 'next';
+        var next = null;
+        if (outcome === 'next' && defeated) {
+          next = {
             run: code.run, step: code.step + 1, teamMax: code.teamMax, teamHp: teamAfter,
             // Only points carried in this reveal's votes, so every tab that saw it sizes the next monster the same way
             avgLevel: voters ? levelSum / voters : 1
-          } : null
+          };
+        } else if (outcome === 'next') {
+          // The boss moves to its next step so it shows a new mix of traits; a regular monster stays where it is
+          next = {
+            run: code.run, step: boss ? Math.min(code.step + 1, 999) : code.step, again: true, tier: code.tier,
+            monsterMax: code.monsterMax, monsterHp: remaining, teamMax: code.teamMax, teamHp: teamAfter
+          };
+        }
+        return {
+          run: code.run, step: code.step, enc: enc, boss: boss,
+          maxHealth: code.monsterMax, hp: hp, teamMax: code.teamMax, teamHp: code.teamHp, teamAfter: teamAfter,
+          answer: sum.total, parts: sum.parts, count: sum.count, players: players, damage: damage, remaining: remaining,
+          defeated: defeated, outcome: outcome, next: next
         };
       }
 
@@ -1687,6 +1711,7 @@
       function leaveQuest() {
         closeSocket(quest);
         quest = null;
+        $('notes').textContent = '';
       }
 
       function showError(message, onRetry) {
@@ -1747,6 +1772,10 @@
         q.timers = [];
         q.votedSeen = {};
         q.stats = {};
+        q.hostSeen = null;
+        q.hostLeft = false;
+        q.awaitingReset = false;
+        q.restartAsked = false;
         show('connecting');
 
         var url = BACKEND + '?room=' + encodeURIComponent(q.room) + '&name=' + encodeURIComponent(q.wireName);
@@ -1828,16 +1857,25 @@
         var current = {};
         users.forEach(function (u) { current[u.id] = u; });
         var messages = [];
+        var hostId = q.state.hostId;
+        q.hostLeft = false;
         if (q.known) {
           users.forEach(function (u) { if (!q.known[u.id]) messages.push(u.label + ' joined'); });
           Object.keys(q.known).forEach(function (id) { if (!current[id]) messages.push(q.known[id].label + ' left'); });
-          if (q.wasHost === false && q.state.hostId === q.myId) messages.push('You are now the host');
+          if (q.hostSeen && hostId !== q.hostSeen) {
+            q.hostLeft = !current[q.hostSeen];
+            if (hostId === q.myId) messages.push('You are now the host');
+            else if (current[hostId]) messages.push(current[hostId].label + ' is now the host');
+          }
         }
-        if (messages.length) announce(messages.join('. '));
+        if (messages.length) {
+          announce(messages.join('. ') + '.');
+          if (q.started) messages.forEach(showNote);
+        }
         var fresh = {};
         users.forEach(function (u) { if (q.known && !q.known[u.id]) fresh[u.id] = true; });
         q.known = current;
-        q.wasHost = q.state.hostId === q.myId;
+        q.hostSeen = hostId;
         return fresh;
       }
 
@@ -1854,6 +1892,11 @@
 
       function render(q) {
         if (!q.myId) return;
+        // Votes before any reveal mean a battle round is already under way, so this tab waits for the next round
+        if (!q.started && !q.state.revealed && q.state.users.some(function (u) { return u.hasVoted; })) {
+          q.started = true;
+          q.phase = 'waiting';
+        }
         var users = describeUsers(q);
         var fresh = announceChanges(q, users);
         if (q.started) {
@@ -1874,9 +1917,28 @@
       /* ---------- Battle ---------- */
 
       function announce(text) {
-        var el = $('announcer');
-        // Live regions ignore an unchanged text, so nudge repeats
-        el.textContent = el.textContent === text ? text + '\u00a0' : text;
+        // Several announcements in one update are joined, so a later one doesn't silently replace an earlier one
+        if (announceQueue) { announceQueue.push(text); return; }
+        announceQueue = [text];
+        Promise.resolve().then(function () {
+          var el = $('announcer');
+          var all = announceQueue.join(' ');
+          announceQueue = null;
+          // Live regions ignore an unchanged text, so nudge repeats
+          el.textContent = el.textContent === all ? all + '\u00a0' : all;
+        });
+      }
+      var announceQueue = null;
+
+      // Short visible notes about who joined, left or became host; screen readers hear them through announce()
+      function showNote(text) {
+        var box = $('notes');
+        var p = document.createElement('p');
+        p.className = 'note';
+        p.textContent = text;
+        box.appendChild(p);
+        while (box.children.length > 3) box.removeChild(box.firstChild);
+        setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 4000);
       }
 
       function send(q, msg) {
@@ -2111,16 +2173,22 @@
       function enterVoting(q, users, next) {
         clearBattleTimers(q);
         q.phase = 'voting';
+        // A replayed round keeps its players; anyone who joined mid-round still waits for the next one
+        var prevIds = next && next.replay ? q.roundIds || {} : null;
         q.roundIds = {};
-        users.forEach(function (u) { q.roundIds[u.id] = true; });
+        users.forEach(function (u) { if (!prevIds || prevIds[u.id]) q.roundIds[u.id] = true; });
         var step = next ? next.step : 0;
         // Every run starts everyone at level 1 with no points
-        if (step === 0) q.stats = {};
+        if (step === 0 && !(next && next.again)) q.stats = {};
         var avg = next && next.avgLevel ? next.avgLevel : 1;
         var teamMax = next ? next.teamMax : teamHealthFor(users.length);
+        var again = !!(next && next.again);
+        var maxHealth = again ? next.monsterMax : monsterHealth(users.length, isBossStep(step), avg);
         q.round = {
-          run: next ? next.run : 0, step: step, enc: null, tier: tierForLevel(Math.floor(avg)),
-          maxHealth: monsterHealth(users.length, isBossStep(step), avg),
+          run: next ? next.run : 0, step: step, enc: null,
+          // A monster fought again keeps its tier so it looks the same
+          tier: again && next.tier ? next.tier : tierForLevel(Math.floor(avg)),
+          maxHealth: maxHealth, hp: again ? next.monsterHp : maxHealth,
           teamMax: teamMax, teamHp: next ? next.teamHp : teamMax
         };
         q.round.enc = encounterFor(q.room, q.round.run, step, q.round.tier);
@@ -2129,26 +2197,34 @@
         q.result = null;
         q.outcomeShown = false;
         q.attackAsked = false;
+        q.watchKey = null;
         q.myCard = null;
         q.lastSent = null;
         q.votedSeen = {};
         q.countdownDone = false;
         q.revealAsked = false;
+        q.restartAsked = false;
+        q.waitHostTold = false;
+        // A replay rebuilds the deck under the player's focus, so keep focus in the battle
+        var hadFocus = $('again').contains(document.activeElement) || $('play').contains(document.activeElement);
         buildDeck(q);
-        var hadFocus = $('again').contains(document.activeElement);
         var name = foeName(q.round.enc);
         enterBattle(q, q.round.enc);
         if (next && next.run > 0 && step === 0) {
           playRoomTransition(q, step, true);
-        } else if (step > 0) {
+        } else if (step > 0 && !again) {
           playRoomTransition(q, step, false);
         }
         if (hadFocus) $('battle-title').focus();
-        drawHearts(q.round.maxHealth, q.round.maxHealth);
+        drawHearts(q.round.maxHealth, q.round.hp);
         drawTeam(q.round.teamMax, q.round.teamHp);
         $('step-label').textContent = stepLabel(step);
         var traits = $('foe-label').textContent.replace(/^.*? with /, '');
-        if (step === 0) {
+        if (next && next.replay) {
+          $('battle-title').textContent = 'The host left, so this round starts again';
+        } else if (again && !isBossStep(step)) {
+          $('battle-title').textContent = 'The ' + name + ' is still standing. Attack again!';
+        } else if (step === 0) {
           $('battle-title').textContent = 'A wild ' + name + ' appears!';
         } else if (!isBossStep(step)) {
           $('battle-title').textContent = 'Next up: a ' + name + '!';
@@ -2157,19 +2233,20 @@
         } else {
           $('battle-title').textContent = 'The ' + name + ' is back with new tricks!';
         }
-        announce($('step-label').textContent + '. ' + $('battle-title').textContent + (gangSize(q.round.enc) > 1 ? ' Each one has ' : ' It has ') + traits + '. Team health ' +
+        announce($('step-label').textContent + '. ' + $('battle-title').textContent + (gangSize(q.round.enc) > 1 ? ' Each one has ' : ' It has ') + traits + '. Monster health ' +
+          formatNum(q.round.hp) + ' of ' + q.round.maxHealth + '. Team health ' +
           formatNum(q.round.teamHp) + ' of ' + q.round.teamMax + '. Pick your card.');
       }
 
       function refereeCode(q) {
         var r = q.round;
-        return makeCode(r.run, r.step, r.tier, r.maxHealth, r.teamMax, r.teamHp);
+        return makeCode(r.run, r.step, r.tier, r.maxHealth, r.hp, r.teamMax, r.teamHp);
       }
 
       function myPoints(q) { return (q.stats && q.stats[q.myId]) || 0; }
 
       function sendVote(q) {
-        if (q.myCard == null) return;
+        if (q.myCard == null || q.awaitingReset) return;
         var value = q.myCard + '.' + myPoints(q) + (isHost(q) ? '~' + refereeCode(q) : '');
         if (value === q.lastSent) return;
         q.lastSent = value;
@@ -2222,9 +2299,15 @@
         return users.filter(function (u) { return q.roundIds && q.roundIds[u.id]; });
       }
 
-      function renderVoteStatus(q) {
+      // While a replayed round waits for the host's reset, earlier votes still on the server don't count
+      function votedMap(q) {
         var voted = {};
-        q.state.users.forEach(function (u) { voted[u.id] = u.hasVoted; });
+        if (!q.awaitingReset) q.state.users.forEach(function (u) { voted[u.id] = u.hasVoted; });
+        return voted;
+      }
+
+      function renderVoteStatus(q) {
+        var voted = votedMap(q);
         var counted = countedUsers(q, q.state.users);
         var done = counted.filter(function (u) { return voted[u.id]; }).length;
         $('vote-status').textContent = done + ' of ' + counted.length + ' voted';
@@ -2283,9 +2366,13 @@
       }
 
       function renderVoting(q, users) {
+        // The host's reset clears every vote; until then old votes from before the replay are ignored
+        if (q.awaitingReset && q.state.users.every(function (u) { return !u.hasVoted; })) q.awaitingReset = false;
+        var me = q.state.users.filter(function (u) { return u.id === q.myId; })[0];
+        // A vote cleared by the reset (or lost in a race) is sent again
+        if (me && !me.hasVoted) q.lastSent = null;
         if (q.myCard != null) sendVote(q);
-        var voted = {};
-        q.state.users.forEach(function (u) { voted[u.id] = u.hasVoted; });
+        var voted = votedMap(q);
         var table = $('table');
         table.textContent = '';
         users.forEach(function (u) {
@@ -2326,7 +2413,8 @@
 
         if (res.error) {
           q.next = null;
-          q.end = { kind: 'error', run: q.round.run };
+          // Every tab starts the same fresh run (run 0) after a round nobody could score
+          q.end = { kind: 'error', run: -1 };
           $('battle-title').textContent = 'This round couldn\u2019t be scored';
           drawRevealedTable(q, users, null);
           renderNextActions(q);
@@ -2335,9 +2423,10 @@
         }
 
         if (q.round.enc !== res.enc && JSON.stringify(q.round.enc) !== JSON.stringify(res.enc)) drawMonster(res.enc);
-        if (q.round.maxHealth !== res.maxHealth) drawHearts(res.maxHealth, res.hp);
+        if (q.round.maxHealth !== res.maxHealth || q.round.hp !== res.hp) drawHearts(res.maxHealth, res.hp);
         if (q.round.teamMax !== res.teamMax || q.round.teamHp !== res.teamHp) drawTeam(res.teamMax, res.teamHp);
         q.round.maxHealth = res.maxHealth;
+        q.round.hp = res.hp;
         q.round.teamMax = res.teamMax;
         q.round.teamHp = res.teamHp;
         q.result = res;
@@ -2459,18 +2548,25 @@
           $('battle-title').textContent = 'The ' + name + ' is defeated!';
           confetti();
           teamLine = 'The team takes no damage.';
-        } else {
+        } else if (res.boss) {
           foe.classList.add('standing');
           out.className = 'outcome';
           var lost = formatNum(res.remaining);
-          out.textContent = (res.boss ? 'The boss hits back! ' : 'It escaped! ') + '\ud83d\udca5 Team loses ' + lost + ' health.';
-          $('battle-title').textContent = res.boss ? 'The ' + name + ' hits back!' : 'The ' + name + ' got away!';
-          teamLine = 'The ' + name + (res.boss ? ' hits back' : ' escapes') + ' and the team loses ' + lost + ' health.';
+          out.textContent = 'The boss hits back! \ud83d\udca5 Team loses ' + lost + ' health.';
+          $('battle-title').textContent = 'The ' + name + ' hits back!';
+          teamLine = 'The ' + name + ' hits back and the team loses ' + lost + ' health.';
           drawTeam(res.teamMax, res.teamAfter);
           var team = $('team');
           team.classList.remove('ouch');
           void team.offsetWidth;
           team.classList.add('ouch');
+        } else {
+          // A regular monster never flees or hits back; it stays for another round with the damage it took
+          foe.classList.add('standing');
+          out.className = 'outcome';
+          out.textContent = 'Still standing! \ud83d\udcaa It has ' + formatNum(res.remaining) + ' health left.';
+          $('battle-title').textContent = 'The ' + name + ' is still standing!';
+          teamLine = 'The ' + name + ' is still standing with ' + formatNum(res.remaining) + ' health left. The team takes no damage.';
         }
         var announcement = 'The correct answer was ' + res.answer + '. The team dealt ' + formatNum(res.damage) + ' damage. ' + teamLine +
           ' Team health ' + formatNum(res.teamAfter) + ' of ' + res.teamMax + '.';
@@ -2495,6 +2591,8 @@
         } else if (res.outcome === 'lose') {
           showEnd(q, 'lose');
           announcement += ' The team has fallen. The gnomes win.';
+        } else if (res.next && res.next.again) {
+          announcement += isHost(q) ? ' Press Attack again when you are ready.' : ' Waiting for the host to attack again.';
         } else {
           announcement += isHost(q) ? ' Press Next monster when you are ready.' : ' Waiting for the host to bring the next monster.';
         }
@@ -2561,6 +2659,9 @@
         if (q.phase !== 'result' || (q.result && !q.outcomeShown)) return;
         var host = isHost(q);
         var more = !!q.next;
+        var again = more && !!q.next.again;
+        $('attack-btn').textContent = again ? '\u2694\ufe0f Attack again' : '\u2694\ufe0f Next monster';
+        $('attack-wait').textContent = again ? 'Waiting for the host to attack again\u2026' : 'Waiting for the host to bring the next monster\u2026';
         $('again').hidden = false;
         $('attack-btn').hidden = !more || !host;
         $('attack-wait').hidden = !more || host;
@@ -2585,26 +2686,63 @@
         setTimeout(function () { box.textContent = ''; }, 3500);
       }
 
+      // A tab that joined mid-round waits for the next round; if it becomes host it can't score this round, so it offers a fresh run
+      function renderWaiting(q, users, fresh) {
+        var host = isHost(q);
+        if ($('v-started').hidden) show('started');
+        $('started-sub').textContent = host
+          ? 'You\u2019re the host now, but you joined mid-round so this round can\u2019t be finished. Start a new run to get everyone fighting again.'
+          : 'Quest in progress. You\u2019ll join in from the next round.';
+        $('started-again').textContent = 'Start a new run';
+        $('started-again').hidden = !host || q.restartAsked;
+        renderRoster($('roster-started'), users, q, fresh);
+        // The host counts a tab that sat out the last reveal as a player, so it passes with an empty vote to let the round finish
+        var me = q.state.users.filter(function (u) { return u.id === q.myId; })[0];
+        if (q.sitOut && !q.state.revealed && me && !host) {
+          if (me.hasVoted) q.passSent = false;
+          else if (!q.passSent) {
+            q.passSent = true;
+            send(q, { type: 'vote', value: '~' });
+          }
+        }
+        // Tell a newly promoted host the team is waiting on them
+        if (host && !q.restartAsked && !q.waitHostTold) {
+          q.waitHostTold = true;
+          announce($('started-sub').textContent);
+          $('started-again').focus();
+        }
+      }
+
       // A tab that arrived after a reveal: join the next monster, or see how the run ended
       function renderWatching(q, users, fresh) {
         var host = isHost(q);
-        if (q.next && q.currentStep) {
-          $('started-sub').textContent = 'A battle is under way. You\u2019ll join in from the next monster.';
-          q.round = {
-            run: q.currentStep.run, step: q.currentStep.step, enc: q.currentStep.enc,
-            maxHealth: q.currentStep.maxHealth,
-            teamMax: q.currentStep.teamMax, teamHp: q.currentStep.teamHp
-          };
-          enterBattle(q, q.round.enc);
-          $('play').hidden = true;
-          $('arena').hidden = false;
-          drawHearts(q.round.maxHealth, q.round.maxHealth);
-          drawTeam(q.round.teamMax, q.round.teamHp);
-          $('step-label').textContent = stepLabel(q.round.step);
-          $('battle-title').textContent = isBossStep(q.round.step)
-            ? 'The ' + GAME.monsters[q.round.enc.monster].name + ' awaits!'
-            : 'Next up: a ' + GAME.monsters[q.round.enc.monster].name + '!';
-          announce(roomName(q.round.step) + '. ' + $('battle-title').textContent + ' Join in when the host brings the next monster.');
+        $('started-again').textContent = 'Play again';
+        if (q.next) {
+          $('started-sub').textContent = 'A battle is under way. You\u2019ll join in from the next round.';
+          // Show the monster this tab will fight next, with any damage it already took
+          var n = q.next;
+          var key = [n.run, n.step, n.again ? n.monsterHp : 'new', n.teamHp].join('.');
+          if (q.watchKey !== key) {
+            q.watchKey = key;
+            var boss = isBossStep(n.step);
+            var maxHealth = n.again ? n.monsterMax : monsterHealth(users.length, boss, n.avgLevel);
+            var tier = n.again && n.tier ? n.tier : tierForLevel(Math.floor(n.avgLevel || 1));
+            q.round = {
+              run: n.run, step: n.step, tier: tier, enc: encounterFor(q.room, n.run, n.step, tier),
+              maxHealth: maxHealth, hp: n.again ? n.monsterHp : maxHealth,
+              teamMax: n.teamMax, teamHp: n.teamHp
+            };
+            enterBattle(q, q.round.enc);
+            $('play').hidden = true;
+            drawHearts(q.round.maxHealth, q.round.hp);
+            drawTeam(q.round.teamMax, q.round.teamHp);
+            $('step-label').textContent = stepLabel(q.round.step);
+            var foe = foeName(q.round.enc);
+            $('battle-title').textContent = n.again
+              ? 'The ' + foe + ' is still standing!'
+              : boss ? 'The ' + foe + ' awaits!' : 'Next up: a ' + foe + '!';
+            announce(roomName(q.round.step) + '. ' + $('battle-title').textContent + ' Join in when the host starts the next round.');
+          }
         } else if (q.end && q.end.kind === 'win') {
           $('started-sub').textContent = 'The team beat the boss and won the quest! ' + (host ? 'Press Play again to start a new run.' : 'Waiting for the host to play again\u2026');
         } else if (q.end && q.end.kind === 'lose') {
@@ -2622,6 +2760,8 @@
           q.attackAsked = true;
           send(q, { type: 'reset' });
         }
+        // The waiting host asked for a new run: its reveal ended the unscorable round, now start the next run
+        if (q.end && host && q.restartAsked && !q.attackAsked) hostReset(q);
       }
 
       function renderQuest(q, users, fresh) {
@@ -2631,18 +2771,21 @@
           if (q.phase === 'watching') return renderWatching(q, users, fresh);
           if (q.phase === 'voting') return enterResult(q, users);
           // The lobby's start reveal has no votes; votes mean a battle round finished before this tab joined it
-          if (!q.phase && s.votes && Object.keys(s.votes).length) {
+          if ((!q.phase || q.phase === 'waiting') && s.votes && Object.keys(s.votes).length) {
             q.phase = 'watching';
             // Remember how the round ended so this tab can join the next monster, or see the end of the run
             var seen = scoreRound(s, q.room, q.stats);
             q.next = null;
             q.end = null;
-            if (seen.error) q.end = { kind: 'error', run: 0 };
+            if (seen.error && !q.restartAsked) {
+              // The round can't be read back (the host who scored it left), so sit out until the next reveal
+              q.phase = 'waiting';
+              q.sitOut = true;
+              return renderWaiting(q, users, fresh);
+            }
+            q.sitOut = false;
+            if (seen.error) q.end = { kind: 'error', run: -1 };
             else {
-              q.currentStep = {
-                run: seen.run, step: seen.step, enc: seen.enc, maxHealth: seen.maxHealth,
-                teamMax: seen.teamMax, teamHp: seen.teamAfter
-              };
               Object.keys(seen.players).forEach(function (id) { q.stats[id] = seen.players[id].points; });
               if (seen.outcome === 'next') q.next = seen.next;
               else q.end = { kind: seen.outcome, run: seen.run };
@@ -2668,6 +2811,17 @@
         }
         // A reset that arrives while this tab is still playing the reveal waits until the outcome has been shown
         if (q.phase === 'result' && q.result && !q.outcomeShown) return;
+        if (q.phase === 'waiting') return renderWaiting(q, users, fresh);
+        // If the host leaves mid-round, nobody can score it, so everyone replays the same monster and the new host clears the votes
+        if (q.phase === 'voting' && q.hostLeft) {
+          var r = q.round;
+          enterVoting(q, users, {
+            run: r.run, step: r.step, again: true, replay: true, tier: r.tier,
+            monsterMax: r.maxHealth, monsterHp: r.hp, teamMax: r.teamMax, teamHp: r.teamHp
+          });
+          q.awaitingReset = s.users.some(function (u) { return u.hasVoted; });
+          if (isHost(q) && q.awaitingReset) send(q, { type: 'reset' });
+        }
         if (q.phase === 'starting') enterVoting(q, users);
         // The host's reset opens the next monster of this run, or a new run after an end screen
         else if ((q.phase === 'result' || q.phase === 'watching') && q.next) enterVoting(q, users, q.next);
@@ -2702,7 +2856,20 @@
       });
       $('started-again').addEventListener('click', function () {
         var q = quest;
-        if (q && q.phase === 'watching' && q.end) hostReset(q);
+        if (!q || !q.state) return;
+        if (q.phase === 'watching' && q.end) hostReset(q);
+        else if (q.phase === 'waiting' && isHost(q) && !q.restartAsked) {
+          q.restartAsked = true;
+          $('started-again').hidden = true;
+          if (q.state.revealed) {
+            // Already revealed: go straight to a fresh run
+            q.phase = 'watching';
+            q.end = { kind: 'error', run: -1 };
+            hostReset(q);
+          } else {
+            send(q, { type: 'reveal' });
+          }
+        }
       });
 
       /* ---------- Events ---------- */

@@ -6,7 +6,7 @@ Story: 2 (CLOSED) — https://github.com/AI-Assisted-Coding-Training/ai-assisted
 
 **I want** to face a monster, judge its traits against the rule card, vote in secret and see the cards revealed together with the correct answer
 
-**So that** I can practise estimating and see straight away whether our team defeated the monster or let it escape
+**So that** I can practise estimating and see straight away whether our team defeated the monster or left it still standing
 
 ## Acceptance Criteria
 - AC01: After the quest started, every player saw the same monster with its visible traits and health
@@ -18,7 +18,7 @@ Story: 2 (CLOSED) — https://github.com/AI-Assisted-Coding-Training/ai-assisted
 - AC07: The host could reveal the cards early with a "Reveal now" button if someone was not responding
 - AC08: After the reveal, the monster's correct answer was shown with a breakdown of how its traits added up
 - AC09: The team's damage was shown, counting every player as level 1 and reducing damage for each vote that missed the correct answer
-- AC10: The monster was shown as defeated if the damage was at least its health, otherwise it was shown escaping
+- AC10: The monster was shown as defeated if the damage was at least its health, otherwise it was shown still standing
 - AC11: All players saw the same correct answer, damage and outcome
 - AC12: Animations were switched off for players who had asked their device to reduce motion
 
@@ -94,7 +94,7 @@ Story: 2 (CLOSED) — https://github.com/AI-Assisted-Coding-Training/ai-assisted
 | TC27 | A player didn't vote (after "Reveal now") | **Needs decision:** does a missing vote count as a miss, or as nothing? |
 | TC28 | Answers at the ends of the deck (1 and 21) | Card steps are counted correctly at both ends (voting 1 when the answer is 2 is 1 step) |
 | TC29 | Damage exactly equals the monster's health | The monster is defeated |
-| TC30 | Damage is 1 less than the monster's health | The monster escapes |
+| TC30 | Damage is 1 less than the monster's health | The monster is still standing with 1 health left |
 | TC31 | Compare the answer, damage and outcome in 3 tabs | Identical everywhere, all taken from the host's code |
 | TC32 | Check the host's revealed card | Only the card value shows, never the raw code |
 | TC33 | Make the host's code missing or broken (DevTools) | A friendly error, not a blank or stuck screen |

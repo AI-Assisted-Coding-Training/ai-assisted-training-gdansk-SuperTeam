@@ -13,10 +13,10 @@ Story: 3 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-t
 - AC02: Monsters appeared in a different random order each run, each one chosen to suit the team's current level so they got tougher as the team grew stronger
 - AC03: The boss always appeared last
 - AC04: The team had one shared health bar, which started higher for larger teams
-- AC05: A monster that escaped hit the team for the health it had left, and the team's health went down by that amount
+- AC05: A monster that survived a round stayed for another round with the health it had left, and only the boss hurt the team
 - AC06: The host moved the team on to the next monster with a "Next monster" button, giving everyone time to discuss the reveal
 - AC07: The boss stayed until it was defeated or the team fell, showing a new mix of traits every round and hitting back each round it survived
-- AC08: The team lost the run when its health reached zero
+- AC08: The team lost the run when its health reached zero (only the boss can do this)
 - AC09: Defeating the boss showed a celebration screen with confetti and the boss falling over
 - AC10: Losing the run showed a "the gnomes win" defeat screen
 - AC11: The end screens offered the host a "Play again" button that started a new run with the same players
@@ -39,7 +39,7 @@ Story: 3 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-t
 - Play a full run with three tabs to a win and to a loss and check both end screens appear for everyone
 - Check monster order differs between runs and the boss is always last
 - Check only the host sees Next monster and Play again
-- Check team health changes match the escaped monster's remaining health
+- Check team health only drops when the boss survives a round, by the boss's remaining health
 - Compare starting health and monster health for 2, 3 and 10 players
 - Check reduce-motion turns off the confetti and boss animations
 
@@ -66,14 +66,14 @@ Story: 3 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-t
 |---|---|---|
 | TC08 | Start runs with 2, 3 and 10 players | Starting health and monster health match the config formula, and both go up as the team grows |
 | TC09 | Start a run with the maximum room size (50 players) | Health values are correct, with no overflow, and the health bar still fits on screen |
-| TC10 | A monster escapes with X health left | Team health drops by exactly X, and every tab shows the same new value |
+| TC10 | A regular monster survives with X health left | It stays for another round with X health, team health is unchanged, and every tab shows the same values |
 | TC11 | The monster's damage equals its health exactly | Defeated, and team health doesn't change |
-| TC12 | Damage is one short of the monster's health | The monster escapes and the team loses 1 health |
-| TC13 | All votes are wrong, so damage is 0 | The team loses the monster's full health |
-| TC14 | An escaping monster's remaining health exactly matches the team's health | Team health reaches 0 and the defeat screen shows |
-| TC15 | An escaping monster's remaining health is greater than the team's health | Health shows 0 (never negative) and the defeat screen shows |
+| TC12 | Damage is one short of the monster's health | The monster stays with 1 health left and the team loses no health |
+| TC13 | All votes are wrong, so damage is 0 | A regular monster stays with full health and the team loses nothing; the boss hits the team for its full health |
+| TC14 | A surviving boss's remaining health exactly matches the team's health | Team health reaches 0 and the defeat screen shows |
+| TC15 | A surviving boss's remaining health is greater than the team's health | Health shows 0 (never negative) and the defeat screen shows |
 | TC16 | The team has 1 health left and the monster is defeated | The run continues with the next monster |
-| TC17 | The team falls on the last regular monster | The defeat screen shows and the boss never appears |
+| TC17 | All votes are wrong on a regular monster several times | The team never loses health, and the monster stays until it is defeated |
 
 ### Next monster (AC06)
 | # | Test | Expected |
@@ -89,8 +89,8 @@ Story: 3 (OPEN) — https://github.com/AI-Assisted-Coding-Training/ai-assisted-t
 | # | Test | Expected |
 |---|---|---|
 | TC24 | The boss survives a round | It stays for another round with a new mix of traits, and the correct answer is recalculated from those traits |
-| TC25 | The boss survives a round, then check team health | The team takes a hit. **Needs decision:** how big is the boss's hit (its remaining health, or a fixed amount)? |
-| TC26 | Deal partial damage to the boss over 2 rounds | **Needs decision:** does damage to the boss carry over between rounds, or does its health reset each round? |
+| TC25 | The boss survives a round, then check team health | The team loses health equal to the boss's remaining health, and the boss keeps its damage for the next round |
+| TC26 | Deal partial damage to the boss over 2 rounds | Damage carries over: the boss's health after round 1 is its starting health minus round 1's damage |
 | TC27 | The team takes repeated boss hits until it falls | The defeat screen shows after the round that brings health to 0 |
 | TC28 | The boss is defeated in its first round | The victory screen shows straight away and the boss doesn't hit back |
 | TC29 | Check the boss's traits from every round against the rule card | The trait breakdown always adds up to the correct answer it shows |
