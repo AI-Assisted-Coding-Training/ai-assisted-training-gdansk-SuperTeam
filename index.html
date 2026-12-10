@@ -201,7 +201,24 @@
       grid-template-areas: "head head" "foe side" "bottom bottom";
     }
     @media not (prefers-color-scheme: dark) { .battle { --accent: #35705a; } }
-    .b-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1rem; }
+    .b-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; }
+    .step-label {
+      padding: .1rem .7rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--line);
+      color: var(--muted); font-weight: 700; font-size: .9rem; white-space: nowrap;
+    }
+    .team { display: flex; align-items: center; gap: .5rem; flex: 1 1 14rem; max-width: 24rem; margin-left: auto; }
+    .team-label { font-weight: 700; font-size: .9rem; color: var(--muted); white-space: nowrap; }
+    .team-bar { flex: 1; min-width: 4rem; height: .9rem; border-radius: 999px; background: var(--line); border: 2px solid var(--text); overflow: hidden; }
+    .team-fill { display: block; height: 100%; width: var(--w, 100%); background: #ff4f7b; transition: width .6s var(--ease); }
+    .team-num { font-weight: 800; color: #b8264d; white-space: nowrap; }
+    @media (prefers-color-scheme: dark) { .team-num { color: #ff8aa8; } }
+    .team.ouch .team-bar { animation: shake .4s; }
+    .end { flex: none; text-align: center; padding: .5rem 1rem; margin-bottom: .3rem; border-radius: 1rem; background: var(--surface); border: 2px solid var(--accent); }
+    .end-title { margin: 0; font-weight: 800; font-size: clamp(1.3rem, 3vw, 2rem); }
+    .end-sub { margin: .1rem 0 0; color: var(--muted); }
+    .foe.cheer svg { animation: cheer .5s ease-in-out infinite alternate; }
+    @keyframes cheer { to { transform: translateY(-14px) rotate(5deg); } }
+    .battle.ended .rules { display: none; }
     .quest .battle h1 { font-size: clamp(1.35rem, 3vw, 2.2rem); margin: 0; }
     .battle .sub { margin: 0; }
     .battle.shake { animation: shake .4s; }
@@ -562,6 +579,14 @@
         <circle cx="112" cy="98" r="2.5" fill="#6f7aa8"/>
         <ellipse cx="72" cy="90" rx="6" ry="4" fill="#ffb3d1" opacity=".8"/>
       </symbol>
+      <symbol id="m-king" viewBox="0 0 200 200">
+        <use href="#m-troll"/>
+        <path d="M64 50 L 62 12 L 82 32 L 100 4 L 118 32 L 138 12 L 136 50 Q 100 58 64 50 Z" fill="#f6c445" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M66 44 Q 100 52 134 44" fill="none" stroke="#d99a1e" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="62" cy="12" r="5" fill="#ff7eb6" stroke="#23302a" stroke-width="2.5"/>
+        <circle cx="100" cy="4" r="5" fill="#5ec8e5" stroke="#23302a" stroke-width="2.5"/>
+        <circle cx="138" cy="12" r="5" fill="#ff7eb6" stroke="#23302a" stroke-width="2.5"/>
+      </symbol>
       <symbol id="t-hat" viewBox="0 0 60 60">
         <path d="M6 50 C 20 57, 40 57, 54 50 L 46 43 L 30 3 L 14 43 Z" fill="#8d6bff" stroke="#23302a" stroke-width="3" stroke-linejoin="round"/>
         <path d="M14 42 C 24 46, 36 46, 46 42 L 48 47 C 36 51, 24 51, 12 47 Z" fill="#f6c445"/>
@@ -740,8 +765,19 @@
     <section id="v-battle" class="battle" aria-labelledby="battle-title" hidden>
       <div class="b-head">
         <h1 id="battle-title" tabindex="-1">A wild monster appears!</h1>
+        <span id="step-label" class="step-label"></span>
+        <div id="team" class="team">
+          <span class="team-label" aria-hidden="true">Team health</span>
+          <span class="team-bar" aria-hidden="true"><span id="team-fill" class="team-fill"></span></span>
+          <span id="team-num" class="team-num" aria-hidden="true"></span>
+          <span id="team-text" class="sr-only"></span>
+        </div>
       </div>
       <figure id="arena" class="foe-wrap">
+        <div id="end" class="end" hidden>
+          <p id="end-title" class="end-title"></p>
+          <p id="end-sub" class="end-sub"></p>
+        </div>
         <div id="foe" class="foe">
           <svg viewBox="0 0 200 200" role="img" aria-labelledby="foe-label">
             <title id="foe-label"></title>
@@ -787,9 +823,10 @@
           </div>
         </div>
         <div id="again" class="again" hidden>
-          <button id="attack-btn" class="btn btn-primary" type="button" hidden>⚔️ Attack again</button>
-          <p id="attack-wait" class="hint" hidden>Waiting for the host to attack again…</p>
-          <button id="again-btn" class="btn btn-primary" type="button">Play again</button>
+          <button id="attack-btn" class="btn btn-primary" type="button" hidden>⚔️ Next monster</button>
+          <p id="attack-wait" class="hint" hidden>Waiting for the host to bring the next monster…</p>
+          <button id="again-btn" class="btn btn-primary" type="button" hidden>Play again</button>
+          <p id="again-wait" class="hint" hidden>Waiting for the host to play again…</p>
         </div>
       </div>
     </section>
@@ -842,13 +879,13 @@
         deck: ['1', '2', '3', '5', '8', '13', '21'],
         playerLevel: 1,
         missPenaltyPerStep: 0.5,
-        healthPerPlayer: 0.6,
         countdownSeconds: 3,
-        codeVersion: 'v1',
+        codeVersion: 'v2',
         monsters: {
           gnome: { name: 'Gnome', base: 1, hint: 'Tiny', anchors: { hat: [62, 2, 76], club: [128, 102, 56], armour: [70, 118, 60], eyes: [80, 34, 40], sack: [8, 112, 54] } },
           ogre: { name: 'Ogre', base: 3, hint: 'Big', anchors: { hat: [66, -6, 68], club: [148, 86, 62], armour: [62, 104, 76], eyes: [80, 34, 40], sack: [-4, 98, 60] } },
-          troll: { name: 'Troll', base: 5, hint: 'Huge', anchors: { hat: [64, -24, 72], club: [124, 106, 58], armour: [70, 116, 60], eyes: [80, 28, 40], sack: [14, 114, 54] } }
+          troll: { name: 'Troll', base: 5, hint: 'Huge', anchors: { hat: [64, -24, 72], club: [124, 106, 58], armour: [70, 116, 60], eyes: [80, 28, 40], sack: [14, 114, 54] } },
+          king: { name: 'Troll King', base: 5, hint: 'Boss', anchors: { hat: [64, -24, 72], club: [124, 106, 58], armour: [70, 116, 60], eyes: [80, 28, 40], sack: [14, 114, 54] } }
         },
         // Hints describe size in words only; the numbers are revealed in the breakdown so players estimate rather than add up
         traits: {
@@ -858,7 +895,7 @@
           eyes: { name: 'Extra eyes', value: 5, hint: '+ A lot' },
           sack: { name: 'Loot sack', value: 8, hint: '+ Loads', behind: true }
         },
-        // Every encounter adds up to a card in the deck
+        // Every encounter adds up to a card in the deck; its tier comes from that answer (see tierOf)
         encounters: [
           { monster: 'gnome', traits: [] },
           { monster: 'gnome', traits: ['hat'] },
@@ -869,8 +906,21 @@
           { monster: 'troll', traits: ['armour'] },
           { monster: 'ogre', traits: ['club', 'armour', 'eyes'] },
           { monster: 'troll', traits: ['sack'] },
-          { monster: 'troll', traits: ['hat', 'club', 'eyes', 'sack'] }
-        ]
+          { monster: 'troll', traits: ['hat', 'club', 'eyes', 'sack'] },
+          { monster: 'ogre', traits: [] },
+          { monster: 'troll', traits: [] },
+          { monster: 'gnome', traits: ['club', 'eyes'] },
+          { monster: 'ogre', traits: ['club', 'armour'] }
+        ],
+        // A run: some regular monsters, then the boss until it is beaten or the team falls. All tuning numbers live here.
+        run: {
+          regularMonsters: 5,
+          monsterHealthPerPlayer: 0.6,
+          teamHealthPerPlayer: 2,
+          bossHealthPerPlayer: 0.75,
+          bossMonster: 'king',
+          bossMixes: [['armour'], ['hat', 'club'], ['sack'], ['armour', 'eyes'], ['hat', 'club', 'eyes'], ['sack', 'eyes', 'armour']]
+        }
       };
 
       var MAX_ROOM_USERS = 50;
@@ -881,8 +931,54 @@
         return h >>> 0;
       }
 
-      function pickEncounter(room, round) {
-        return hashText(room + '#' + round) % GAME.encounters.length;
+      // Small seeded shuffle so every browser works out the same order from the room code and run number
+      function seededShuffle(list, seed) {
+        var a = list.slice();
+        var s = seed >>> 0;
+        var next = function () {
+          s = (s + 0x6D2B79F5) >>> 0;
+          var t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(next() * (i + 1));
+          var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+
+      function encounterTotal(enc) {
+        return encounterParts(enc).total;
+      }
+
+      // Tier 1 are the easy answers (up to 8), tier 2 is 13 and tier 3 is 21
+      function tierOf(enc) {
+        var total = encounterTotal(enc);
+        return total <= 8 ? 1 : total <= 13 ? 2 : 3;
+      }
+
+      function tierForLevel(level) { return Math.min(3, Math.max(1, level)); }
+
+      function isBossStep(step) { return step >= GAME.run.regularMonsters; }
+
+      // The monster for a step of a run; boss rounds each show a fresh mix of traits
+      function encounterFor(room, run, step) {
+        if (isBossStep(step)) {
+          var mixes = seededShuffle(GAME.run.bossMixes, hashText(room + '#' + run + '#boss'));
+          return { monster: GAME.run.bossMonster, traits: mixes[(step - GAME.run.regularMonsters) % mixes.length], boss: true };
+        }
+        var maxTier = tierForLevel(GAME.playerLevel);
+        var pool = [];
+        GAME.encounters.forEach(function (enc, i) { if (tierOf(enc) <= maxTier) pool.push(i); });
+        var order = seededShuffle(pool, hashText(room + '#' + run));
+        // Consecutive runs never repeat the same order
+        if (run > 0) {
+          var n = Math.min(GAME.run.regularMonsters, pool.length);
+          var prev = seededShuffle(pool, hashText(room + '#' + (run - 1)));
+          if (order.slice(0, n).join() === prev.slice(0, n).join()) order.push(order.shift());
+        }
+        return GAME.encounters[order[step % order.length]];
       }
 
       function encounterParts(enc) {
@@ -894,7 +990,15 @@
       }
 
       function healthFor(players) {
-        return Math.max(1, Math.ceil(players * GAME.healthPerPlayer));
+        return Math.max(1, Math.ceil(players * GAME.run.monsterHealthPerPlayer));
+      }
+
+      function monsterHealth(players, boss) {
+        return boss ? Math.max(1, Math.ceil(players * GAME.run.bossHealthPerPlayer)) : healthFor(players);
+      }
+
+      function teamHealthFor(players) {
+        return Math.max(1, Math.ceil(players * GAME.run.teamHealthPerPlayer));
       }
 
       function scoreVote(card, answer) {
@@ -911,26 +1015,26 @@
         return { card: (i < 0 ? value : value.slice(0, i)).trim(), code: i < 0 ? '' : value.slice(i + 1) };
       }
 
-      // hp is stored in half points so a monster can carry over half a heart between rounds
-      function makeCode(encounter, maxHealth, hp) {
-        return GAME.codeVersion + '.' + encounter + '.' + maxHealth + '.' + Math.round(hp * 2);
+      // Team health is stored in half points because an escaping monster can leave half a point
+      function makeCode(run, step, monsterMax, teamMax, teamHp) {
+        return GAME.codeVersion + '.' + run + '.' + step + '.' + monsterMax + '.' + teamMax + '.' + Math.round(teamHp * 2);
       }
 
       function parseCode(code) {
-        var m = /^v1\.(\d{1,2})\.(\d{1,3})\.(\d{1,3})$/.exec(code || '');
+        var m = /^v2\.(\d{1,2})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(code || '');
         if (!m) return null;
-        var encounter = +m[1], maxHealth = +m[2], hp = +m[3] / 2;
-        if (encounter >= GAME.encounters.length || maxHealth < 1 || maxHealth > healthFor(MAX_ROOM_USERS)) return null;
-        if (hp <= 0 || hp > maxHealth) return null;
-        return { encounter: encounter, maxHealth: maxHealth, hp: hp };
+        var c = { run: +m[1], step: +m[2], monsterMax: +m[3], teamMax: +m[4], teamHp: +m[5] / 2 };
+        if (c.step > 999 || c.monsterMax < 1 || c.monsterMax > monsterHealth(MAX_ROOM_USERS, true)) return null;
+        if (c.teamMax < 1 || c.teamMax > teamHealthFor(MAX_ROOM_USERS) || c.teamHp <= 0 || c.teamHp > c.teamMax) return null;
+        return c;
       }
 
-      function scoreRound(state) {
+      function scoreRound(state, room) {
         var votes = state.votes || {};
         var host = splitVote(votes[state.hostId]);
         var code = host && parseCode(host.code);
         if (!code) return { error: true };
-        var enc = GAME.encounters[code.encounter];
+        var enc = encounterFor(room, code.run, code.step);
         var sum = encounterParts(enc);
         var damage = 0;
         var players = {};
@@ -941,9 +1045,18 @@
           damage += s.share;
           players[u.id] = { card: card, steps: s.steps, share: s.share };
         });
+        var hp = code.monsterMax;
+        var defeated = damage >= hp;
+        var remaining = Math.max(0, hp - damage);
+        // A monster that gets away (or a boss that survives) hits the team for the health it has left
+        var teamAfter = defeated ? code.teamHp : Math.max(0, code.teamHp - remaining);
+        var outcome = defeated && isBossStep(code.step) ? 'win' : teamAfter <= 0 ? 'lose' : 'next';
         return {
-          encounter: code.encounter, maxHealth: code.maxHealth, hp: code.hp, answer: sum.total, parts: sum.parts,
-          players: players, damage: damage, remaining: Math.max(0, code.hp - damage), defeated: damage >= code.hp
+          run: code.run, step: code.step, enc: enc, boss: isBossStep(code.step),
+          maxHealth: hp, hp: hp, teamMax: code.teamMax, teamHp: code.teamHp, teamAfter: teamAfter,
+          answer: sum.total, parts: sum.parts, players: players, damage: damage, remaining: remaining,
+          defeated: defeated, outcome: outcome,
+          next: outcome === 'next' ? { run: code.run, step: code.step + 1, teamMax: code.teamMax, teamHp: teamAfter } : null
         };
       }
 
@@ -1325,10 +1438,23 @@
       function setHealthText(left, health) {
         var shown = Math.max(0, left);
         $('health-num').textContent = formatNum(shown) + ' / ' + health;
-        $('health-text').textContent = 'Health: ' + formatNum(shown) + ' of ' + health;
+        $('health-text').textContent = 'Monster health: ' + formatNum(shown) + ' of ' + health;
       }
 
       function formatNum(n) { return String(Math.round(n * 10) / 10); }
+
+      function drawTeam(tMax, tHp) {
+        var shown = Math.max(0, tHp);
+        $('team-fill').style.setProperty('--w', Math.round((shown / tMax) * 100) + '%');
+        $('team-num').textContent = formatNum(shown) + ' / ' + tMax;
+        $('team-text').textContent = 'Team health: ' + formatNum(shown) + ' of ' + tMax;
+      }
+
+      function stepLabel(step) {
+        var regular = GAME.run.regularMonsters;
+        if (!isBossStep(step)) return 'Monster ' + (step + 1) + ' of ' + regular;
+        return step === regular ? 'Boss fight' : 'Boss fight \u00b7 round ' + (step - regular + 1);
+      }
 
       function buildDeck(q) {
         var deck = $('deck');
@@ -1344,9 +1470,12 @@
       }
 
       function enterBattle(q, enc) {
-        drawMonster(GAME.encounters[enc]);
+        drawMonster(enc);
         $('result').hidden = true;
         $('again').hidden = true;
+        $('end').hidden = true;
+        $('v-battle').classList.remove('ended');
+        $('team').classList.remove('ouch');
         $('outcome').textContent = '';
         $('outcome').className = 'outcome';
         $('arena').hidden = false;
@@ -1354,18 +1483,22 @@
         if ($('v-battle').hidden) show('battle');
       }
 
+      // next is the position to fight: the following monster of this run, or the first one of a new run
       function enterVoting(q, users, next) {
         clearBattleTimers(q);
         q.phase = 'voting';
         q.roundIds = {};
         users.forEach(function (u) { q.roundIds[u.id] = true; });
-        if (next) {
-          q.round = { encounter: next.encounter, maxHealth: next.maxHealth, hp: next.hp, number: (q.round ? q.round.number : 1) + 1 };
-        } else {
-          var max = healthFor(users.length);
-          q.round = { encounter: pickEncounter(q.room, 1), maxHealth: max, hp: max, number: 1 };
-        }
+        var step = next ? next.step : 0;
+        var teamMax = next ? next.teamMax : teamHealthFor(users.length);
+        q.round = {
+          run: next ? next.run : 0, step: step, enc: null,
+          maxHealth: monsterHealth(users.length, isBossStep(step)),
+          teamMax: teamMax, teamHp: next ? next.teamHp : teamMax
+        };
+        q.round.enc = encounterFor(q.room, q.round.run, step);
         q.next = null;
+        q.end = null;
         q.result = null;
         q.outcomeShown = false;
         q.attackAsked = false;
@@ -1376,21 +1509,29 @@
         q.revealAsked = false;
         buildDeck(q);
         var hadFocus = $('again').contains(document.activeElement);
-        var name = GAME.monsters[GAME.encounters[q.round.encounter].monster].name;
-        enterBattle(q, q.round.encounter);
+        var name = GAME.monsters[q.round.enc.monster].name;
+        enterBattle(q, q.round.enc);
         if (hadFocus) $('battle-title').focus();
-        drawHearts(q.round.maxHealth, q.round.hp);
-        if (q.round.number === 1) {
+        drawHearts(q.round.maxHealth, q.round.maxHealth);
+        drawTeam(q.round.teamMax, q.round.teamHp);
+        $('step-label').textContent = stepLabel(step);
+        var traits = $('foe-label').textContent.replace(/^.*? with /, '');
+        if (step === 0) {
           $('battle-title').textContent = 'A wild ' + name + ' appears!';
-          announce('A wild ' + name + ' appears with ' + $('foe-label').textContent.replace(/^\S+ with /, '') + '. Pick your card.');
+        } else if (!isBossStep(step)) {
+          $('battle-title').textContent = 'Next up: a ' + name + '!';
+        } else if (step === GAME.run.regularMonsters) {
+          $('battle-title').textContent = 'The ' + name + ' appears!';
         } else {
-          $('battle-title').textContent = 'Round ' + q.round.number + ': finish the ' + name + '!';
-          announce('Round ' + q.round.number + '. The ' + name + ' has ' + formatNum(q.round.hp) + ' health left. Pick your card.');
+          $('battle-title').textContent = 'The ' + name + ' is back with new tricks!';
         }
+        announce($('step-label').textContent + '. ' + $('battle-title').textContent + ' It has ' + traits + '. Team health ' +
+          formatNum(q.round.teamHp) + ' of ' + q.round.teamMax + '. Pick your card.');
       }
 
       function refereeCode(q) {
-        return makeCode(q.round.encounter, q.round.maxHealth, q.round.hp);
+        var r = q.round;
+        return makeCode(r.run, r.step, r.maxHealth, r.teamMax, r.teamHp);
       }
 
       function sendVote(q) {
@@ -1504,13 +1645,15 @@
       function enterResult(q, users) {
         q.phase = 'result';
         clearBattleTimers(q);
-        var res = scoreRound(q.state);
+        var res = scoreRound(q.state, q.room);
         var hadFocus = $('play').contains(document.activeElement);
         $('play').hidden = true;
         $('deck').querySelectorAll('button').forEach(function (b) { b.disabled = true; });
         if (hadFocus) $('battle-title').focus();
 
         if (res.error) {
+          q.next = null;
+          q.end = { kind: 'error', run: q.round.run };
           $('battle-title').textContent = 'This round couldn\u2019t be scored';
           drawRevealedTable(q, users, null);
           renderNextActions(q);
@@ -1518,11 +1661,16 @@
           return;
         }
 
-        if (q.round.encounter !== res.encounter) drawMonster(GAME.encounters[res.encounter]);
-        if (q.round.maxHealth !== res.maxHealth || q.round.hp !== res.hp) drawHearts(res.maxHealth, res.hp);
+        if (q.round.enc !== res.enc && JSON.stringify(q.round.enc) !== JSON.stringify(res.enc)) drawMonster(res.enc);
+        if (q.round.maxHealth !== res.maxHealth) drawHearts(res.maxHealth, res.hp);
+        if (q.round.teamMax !== res.teamMax || q.round.teamHp !== res.teamHp) drawTeam(res.teamMax, res.teamHp);
+        q.round.maxHealth = res.maxHealth;
+        q.round.teamMax = res.teamMax;
+        q.round.teamHp = res.teamHp;
         q.result = res;
-        if (!res.defeated) q.next = { encounter: res.encounter, maxHealth: res.maxHealth, hp: res.remaining };
-        var name = GAME.monsters[GAME.encounters[res.encounter].monster].name;
+        q.next = res.next;
+        q.end = res.outcome === 'next' ? null : { kind: res.outcome, run: res.run };
+        var name = GAME.monsters[res.enc.monster].name;
         $('battle-title').textContent = 'Cards on the table!';
 
         var flipTime = drawRevealedTable(q, users, res);
@@ -1611,34 +1759,75 @@
         var out = $('outcome');
         var foe = $('foe');
         foe.classList.remove('hurt');
+        var teamLine = '';
         if (res.defeated) {
           foe.classList.add('defeated');
           out.className = 'outcome win';
-          out.textContent = 'Victory! \ud83c\udf89';
+          out.textContent = res.boss ? 'The boss is down! \ud83c\udfc6' : 'Defeated! \ud83c\udf89';
           $('battle-title').textContent = 'The ' + name + ' is defeated!';
           confetti();
+          teamLine = 'The team takes no damage.';
         } else {
           foe.classList.add('standing');
           out.className = 'outcome';
-          out.textContent = 'Still standing! \ud83d\udcaa';
-          $('battle-title').textContent = 'The ' + name + ' has ' + formatNum(res.remaining) + ' health left';
+          var lost = formatNum(res.remaining);
+          out.textContent = (res.boss ? 'The boss hits back! ' : 'It escaped! ') + '\ud83d\udca5 Team loses ' + lost + ' health.';
+          $('battle-title').textContent = res.boss ? 'The ' + name + ' hits back!' : 'The ' + name + ' got away!';
+          teamLine = 'The ' + name + (res.boss ? ' hits back' : ' escapes') + ' and the team loses ' + lost + ' health.';
+          drawTeam(res.teamMax, res.teamAfter);
+          var team = $('team');
+          team.classList.remove('ouch');
+          void team.offsetWidth;
+          team.classList.add('ouch');
         }
-        announce('The correct answer was ' + res.answer + '. The team dealt ' + formatNum(res.damage) + ' damage. ' +
-          (res.defeated ? 'The ' + name + ' is defeated!' : 'The ' + name + ' is still standing with ' + formatNum(res.remaining) + ' health. ' +
-            (isHost(q) ? 'Press Attack again to start the next round.' : 'Waiting for the host to attack again.')));
+        var announcement = 'The correct answer was ' + res.answer + '. The team dealt ' + formatNum(res.damage) + ' damage. ' + teamLine +
+          ' Team health ' + formatNum(res.teamAfter) + ' of ' + res.teamMax + '.';
         q.outcomeShown = true;
+        if (res.outcome === 'win') {
+          showEnd(q, 'win');
+          announcement += ' Quest complete! You beat the ' + name + '.';
+        } else if (res.outcome === 'lose') {
+          showEnd(q, 'lose');
+          announcement += ' The team has fallen. The gnomes win.';
+        } else {
+          announcement += isHost(q) ? ' Press Next monster when you are ready.' : ' Waiting for the host to bring the next monster.';
+        }
+        announce(announcement);
         renderNextActions(q);
+        // The host may already have moved on while this tab was playing the reveal
+        if (q.state && !q.state.revealed) render(q);
       }
 
-      // After a result: a beaten (or unscorable) monster offers Play again; a survivor lets the host attack again
+      // The two ways a run ends: a celebration over the fallen boss, or the gnomes cheering over the team
+      function showEnd(q, kind) {
+        $('v-battle').classList.add('ended');
+        $('end').hidden = false;
+        if (kind === 'win') {
+          $('end-title').textContent = '\ud83c\udfc6 Quest complete!';
+          $('end-sub').textContent = 'The unicorns beat the boss together.';
+          later(q, function () { confetti(); }, 500);
+        } else {
+          $('end-title').textContent = '\ud83d\udc80 The gnomes win!';
+          $('end-sub').textContent = 'The team ran out of health. Better luck next run.';
+          var foe = $('foe');
+          $('foe-back').textContent = '';
+          $('foe-front').textContent = '';
+          $('foe-body').setAttribute('href', '#m-gnome');
+          $('foe-label').textContent = 'A gnome cheering';
+          foe.className = 'foe cheer';
+        }
+      }
+
+      // After a result: the host brings the next monster, or on an end screen starts a new run
       function renderNextActions(q) {
         if (q.phase !== 'result' || (q.result && !q.outcomeShown)) return;
-        var survived = !!q.next;
         var host = isHost(q);
+        var more = !!q.next;
         $('again').hidden = false;
-        $('attack-btn').hidden = !survived || !host;
-        $('attack-wait').hidden = !survived || host;
-        $('again-btn').hidden = survived;
+        $('attack-btn').hidden = !more || !host;
+        $('attack-wait').hidden = !more || host;
+        $('again-btn').hidden = more || !host;
+        $('again-wait').hidden = more || host;
       }
 
       function confetti() {
@@ -1657,15 +1846,22 @@
         setTimeout(function () { box.textContent = ''; }, 3500);
       }
 
-      // A tab that arrived after a reveal: join the next round, or start a fresh quest if this battle is over
+      // A tab that arrived after a reveal: join the next monster, or see how the run ended
       function renderWatching(q, users, fresh) {
-        $('started-sub').textContent = q.next
-          ? 'A battle is under way. You\u2019ll join in from the next round.'
-          : 'This battle is over. Start a fresh quest to play.';
-        $('started-again').hidden = !!q.next;
+        var host = isHost(q);
+        if (q.next) {
+          $('started-sub').textContent = 'A battle is under way. You\u2019ll join in from the next monster.';
+        } else if (q.end && q.end.kind === 'win') {
+          $('started-sub').textContent = 'The team beat the boss and won the quest! ' + (host ? 'Press Play again to start a new run.' : 'Waiting for the host to play again\u2026');
+        } else if (q.end && q.end.kind === 'lose') {
+          $('started-sub').textContent = 'The gnomes won this run. ' + (host ? 'Press Play again to start a new run.' : 'Waiting for the host to play again\u2026');
+        } else {
+          $('started-sub').textContent = host ? 'This run is over. Press Play again to start a new run.' : 'This run is over. Waiting for the host to play again\u2026';
+        }
+        $('started-again').hidden = !!q.next || !host;
         renderRoster($('roster-started'), users, q, fresh);
         // If everyone who fought has left, this tab is host and must keep the fight going
-        if (q.next && isHost(q) && !q.attackAsked) {
+        if (q.next && host && !q.attackAsked) {
           q.attackAsked = true;
           send(q, { type: 'reset' });
         }
@@ -1677,12 +1873,16 @@
           if (q.phase === 'result') return renderNextActions(q);
           if (q.phase === 'watching') return renderWatching(q, users, fresh);
           if (q.phase === 'voting') return enterResult(q, users);
-          // Story 8's start reveal has no votes; votes mean a battle round finished before this tab joined it
+          // The lobby's start reveal has no votes; votes mean a battle round finished before this tab joined it
           if (!q.phase && s.votes && Object.keys(s.votes).length) {
             q.phase = 'watching';
-            // Remember the survivor so this tab can join the next round on the same monster
-            var seen = scoreRound(s);
-            q.next = seen.error || seen.defeated ? null : { encounter: seen.encounter, maxHealth: seen.maxHealth, hp: seen.remaining };
+            // Remember how the round ended so this tab can join the next monster, or see the end of the run
+            var seen = scoreRound(s, q.room);
+            q.next = null;
+            q.end = null;
+            if (seen.error) q.end = { kind: 'error', run: 0 };
+            else if (seen.outcome === 'next') q.next = seen.next;
+            else q.end = { kind: seen.outcome, run: seen.run };
             show('started');
             renderWatching(q, users, fresh);
             return;
@@ -1694,16 +1894,22 @@
             show('started');
           }
           renderRoster($('roster-started'), users, q, fresh);
-          // Story 8 starts the quest with a reveal; the host resets once to open voting on the first monster
+          // The lobby starts the quest with a reveal; the host resets once to open voting on the first monster
           if (isHost(q) && !q.resetSent) {
             q.resetSent = true;
             send(q, { type: 'reset' });
           }
           return;
         }
+        // A reset that arrives while this tab is still playing the reveal waits until the outcome has been shown
+        if (q.phase === 'result' && q.result && !q.outcomeShown) return;
         if (q.phase === 'starting') enterVoting(q, users);
-        // The host's reset after a survived round opens the next round on the same monster
+        // The host's reset opens the next monster of this run, or a new run after an end screen
         else if ((q.phase === 'result' || q.phase === 'watching') && q.next) enterVoting(q, users, q.next);
+        else if ((q.phase === 'result' || q.phase === 'watching') && q.end) {
+          var teamMax = teamHealthFor(users.length);
+          enterVoting(q, users, { run: (q.end.run + 1) % 100, step: 0, teamMax: teamMax, teamHp: teamMax });
+        }
         if (q.phase === 'voting') renderVoting(q, users);
       }
 
@@ -1713,16 +1919,26 @@
         refereeReveal(q);
       });
 
-      $('attack-btn').addEventListener('click', function () {
-        var q = quest;
-        if (!q || !q.state || !isHost(q) || q.phase !== 'result' || !q.next || q.attackAsked) return;
+      // One reset moves the whole room on; browsers read the last result to tell the next monster from a new run
+      function hostReset(q) {
+        if (!q || !q.state || !isHost(q) || q.attackAsked) return;
         q.attackAsked = true;
         send(q, { type: 'reset' });
+      }
+
+      $('attack-btn').addEventListener('click', function () {
+        var q = quest;
+        if (q && q.phase === 'result' && q.next) hostReset(q);
       });
 
-      // Later Stories add the next monster; until then a fresh quest is the way to play again
-      $('again-btn').addEventListener('click', function () { location.hash = newRoomCode(); });
-      $('started-again').addEventListener('click', function () { location.hash = newRoomCode(); });
+      $('again-btn').addEventListener('click', function () {
+        var q = quest;
+        if (q && q.phase === 'result' && q.end) hostReset(q);
+      });
+      $('started-again').addEventListener('click', function () {
+        var q = quest;
+        if (q && q.phase === 'watching' && q.end) hostReset(q);
+      });
 
       /* ---------- Events ---------- */
 
